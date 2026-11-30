@@ -6,6 +6,7 @@ import { PRO_LOADERS } from "@pro"
 export const PANELO_LOADERS: Record<string, () => Promise<ComponentType>> = {
     ...PRO_LOADERS,
     "dashboard-pages-13": () => import("@/components/panelo/blocks/dashboard-pages/thirteen").then((m) => m.default),
+    "dashboard-pages-16": () => import("@/components/panelo/blocks/dashboard-pages/sixteen").then((m) => m.default),
     "calendars-3": () => import("@/components/panelo/blocks/calendars/one").then((m) => m.default),
     "calendars-4": () => import("@/components/panelo/blocks/calendars/two").then((m) => m.default),
     "stats-1": () => import("@/components/panelo/blocks/stats/one").then((m) => m.default),

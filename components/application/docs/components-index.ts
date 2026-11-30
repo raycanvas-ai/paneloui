@@ -10,7 +10,7 @@ export type Entry = {
   description: string;
   tier: "free" | "pro";
   status: "shipped" | "planned";
-  /** Pro only: the registry item of a skill that teaches the buyer's agent this page's style (its `skill/` folder). */
+  /** The registry item of a skill that teaches the reader's agent this page's style (its `skill/` folder). Pro skills ship to registry-pro, free ones to public/r. */
   style?: string;
 };
 
@@ -28,7 +28,7 @@ export type Section = {
   wide?: boolean;
 };
 
-const free = (name: string, slug: string, description: string): Entry => ({ name, href: `/components/${slug}`, description, tier: "free", status: "shipped" });
+const free = (name: string, slug: string, description: string, style?: string): Entry => ({ name, href: `/components/${slug}`, description, tier: "free", status: "shipped", style });
 const pro = (name: string, slug: string, description: string, style?: string): Entry => ({ name, href: `/components/${slug}`, description, tier: "pro", status: "shipped", style });
 
 export const COMPONENT_SECTIONS: Section[] = [
@@ -80,6 +80,7 @@ export const COMPONENT_SECTIONS: Section[] = [
       pro("Project Overview Dashboard", "dashboard-pages-5", "Project dashboard with a collapsible sidebar, breadcrumb bar, project hero, section tabs and a two-column overview."),
       pro("Fintech Project Page", "dashboard-pages-6", "Project page with a workspace sidebar, project document, properties panel and a filterable timeline."),
       pro("Issue Tracker", "dashboard-pages-14", "A team's issues grouped by status in an inset panel: filters as editable chips with a menu per field, a quick filter by person, status, priority and assignee changed in place, sub-issues that fold under their parent, blocking relations and a hover card per issue.", "issue-tracker-style"),
+      free("My Week Dashboard", "dashboard-pages-16", "One person's week in an icon rail and workspace sidebar: sprint hours, delivery against a goal and the latest activity, issues on you, opened by you and watched, a teammate card with message and hand-off, ⌘K search, new-issue and invite dialogs, toasts with Undo, a light/dark toggle and motion on every change. One accent re-themes the page. Keyline icons.", "your-work-style"),
       pro("Task Board Dashboard", "dashboard-pages-9", "Task overview with a greeting, AI announcement, four stat cards, board view tabs and a drag-and-drop kanban with keyboard moves."),
     ],
   },

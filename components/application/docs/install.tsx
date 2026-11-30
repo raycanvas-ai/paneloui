@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
 import { RiCheckLine, RiLock2Line, RiTerminalBoxLine } from "@remixicon/react";
 
@@ -173,18 +173,30 @@ const EDITION_NOTE: Record<Edition, string> = {
   sdk: "Built on Vercel's UI SDK, so AI agents can read and operate every control. Installs next to Base UI or Radix.",
 };
 
-/** Which primitives the item installs on. A radio group: arrow keys move and select, like the platform's own. */
+/**
+ * Which primitives the item installs on. A radio group: arrow keys move and select, like the platform's own. Both
+ * options are one width and a single thumb slides between them. Both notes share one grid cell, top-aligned, and
+ * cross-fade: the first line never moves and sits centred on the picker (5px = (32px picker - 22px line) / 2), and
+ * nothing under them moves whichever note is longer.
+ */
 function EditionPicker({ entry }: { entry: Entry }) {
   const [edition, setEdition] = useEdition();
+  // The thumb slides only once the reader picks, never when a remembered choice lands after hydration.
+  const [picked, setPicked] = useState(false);
   if (!hasBase(entry.href))
     return <p className="mt-3 max-w-[620px] text-site-body text-pretty text-site-muted">This page runs on UI SDK&rsquo;s agent engine, so it installs on UI SDK only. Every other Panelo page also comes in Base UI.</p>;
+  const pick = (next: Edition) => {
+    setPicked(true);
+    setEdition(next);
+  };
   const move = (step: number) => {
     const next = EDITIONS[(EDITIONS.findIndex((e) => e.value === edition) + step + EDITIONS.length) % EDITIONS.length].value;
-    setEdition(next);
+    pick(next);
     document.getElementById(`edition-${next}`)?.focus();
   };
+  const index = EDITIONS.findIndex((e) => e.value === edition);
   return (
-    <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
+    <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-4">
       <div
         role="radiogroup"
         aria-label="Edition"
@@ -195,8 +207,16 @@ function EditionPicker({ entry }: { entry: Entry }) {
           // Left and right follow reading direction.
           move(event.currentTarget.matches(":dir(rtl)") && /Left|Right/.test(event.key) ? -step : step);
         }}
-        className="flex w-fit shrink-0 rounded-full bg-site-pill p-0.5"
+        className="relative grid w-fit shrink-0 auto-cols-fr grid-flow-col rounded-full bg-site-pill p-0.5 [&:dir(rtl)]:[--dir:-1]"
       >
+        <span
+          aria-hidden
+          className={cx(
+            "absolute inset-y-0.5 start-0.5 w-[calc((100%-4px)/var(--n))] rounded-full bg-site-surface shadow-site-raised",
+            picked && "transition-transform duration-250 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
+          )}
+          style={{ "--n": EDITIONS.length, transform: `translateX(calc(var(--dir, 1) * ${index * 100}%))` } as CSSProperties}
+        />
         {EDITIONS.map((e) => (
           <button
             key={e.value}
@@ -206,12 +226,12 @@ function EditionPicker({ entry }: { entry: Entry }) {
             aria-checked={edition === e.value}
             tabIndex={edition === e.value ? 0 : -1}
             onClick={() => {
-              setEdition(e.value);
+              pick(e.value);
               track("edition_selected", { edition: e.value, slug: entry.href });
             }}
             className={cx(
-              "h-7 cursor-pointer rounded-full px-3 text-site-body-medium transition-colors duration-150",
-              edition === e.value ? "bg-site-surface text-site-ink shadow-site-raised" : "text-site-muted hover:text-site-ink",
+              "relative h-7 cursor-pointer rounded-full px-3 text-site-body-medium whitespace-nowrap transition-colors duration-150",
+              edition === e.value ? "text-site-ink" : "text-site-muted hover:text-site-ink",
               "outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring",
             )}
           >
@@ -219,7 +239,13 @@ function EditionPicker({ entry }: { entry: Entry }) {
           </button>
         ))}
       </div>
-      <p className="text-site-body text-pretty text-site-muted">{EDITION_NOTE[edition]}</p>
+      <div className="grid text-site-body text-pretty text-site-muted *:col-start-1 *:row-start-1 sm:pt-[5px]">
+        {EDITIONS.map((e) => (
+          <p key={e.value} aria-hidden={edition !== e.value} className={cx("transition-opacity duration-200 ease-out", edition === e.value ? "opacity-100" : "opacity-0")}>
+            {EDITION_NOTE[e.value]}
+          </p>
+        ))}
+      </div>
     </div>
   );
 }
@@ -240,7 +266,7 @@ function Cli({ entry }: { entry: Entry }) {
   const [pm, setPm] = usePackageManager();
   const [edition] = useEdition();
   const command = installCommand(entry.href, pm, edition);
-  return (
+  const block = (
     <CodeBlock
       code={command}
       lang="bash"
@@ -249,6 +275,34 @@ function Cli({ entry }: { entry: Entry }) {
       header={<ManagerTabs value={pm} onChange={setPm} />}
       onCopy={() => track("install_command_copied", { command, pm, edition, surface: "component_page_installation" })}
     />
+  );
+  if (!entry.style) return block;
+  // A free page with a style skill: install the page, then (optionally) the skill that teaches its style.
+  const style = edition === "base" && hasBase(entry.href) ? `${entry.style}-base` : entry.style;
+  return (
+    <ol className="flex flex-col [counter-reset:step]">
+      <Step title="Install">{block}</Step>
+      <StyleStep registry="@panelo" style={style} pm={pm} setPm={setPm} edition={edition} />
+    </ol>
+  );
+}
+
+/** The last step on a page with a style skill: the command that adds the skill for the reader's agent. */
+function StyleStep({ registry, style, pm, setPm, edition }: { registry: string; style: string; pm: ReturnType<typeof usePackageManager>[0]; setPm: ReturnType<typeof usePackageManager>[1]; edition: Edition }) {
+  return (
+    <Step title="Get this style for your agent" last>
+      <p>
+        Adds a skill (in <code className="font-mono text-site-ink">.claude/skills</code> and <code className="font-mono text-site-ink">.agents/skills</code>) that teaches Claude Code, Codex or Cursor to build your other pages in this style, from this page&rsquo;s parts.
+      </p>
+      <CodeBlock
+        code={`${RUNNER[pm]} shadcn@latest add ${registry}/${style}`}
+        lang="bash"
+        prompt
+        fold={0}
+        header={<ManagerTabs value={pm} onChange={setPm} />}
+        onCopy={() => track("install_command_copied", { command: `${registry}/${style}`, pm, edition, surface: "component_page_style" })}
+      />
+    </Step>
   );
 }
 
@@ -283,21 +337,7 @@ function ProSteps({ entry }: { entry: Entry }) {
           onCopy={() => track("install_command_copied", { command, pm, edition, surface: "component_page_installation" })}
         />
       </Step>
-      {entry.style ? (
-        <Step title="Get this style for your agent" last>
-          <p>
-            Adds a skill (in <code className="font-mono text-site-ink">.claude/skills</code> and <code className="font-mono text-site-ink">.agents/skills</code>) that teaches Claude Code, Codex or Cursor to build your other pages in this style, from this page&rsquo;s parts.
-          </p>
-          <CodeBlock
-            code={`${RUNNER[pm]} shadcn@latest add @panelo-pro/${style}`}
-            lang="bash"
-            prompt
-            fold={0}
-            header={<ManagerTabs value={pm} onChange={setPm} />}
-            onCopy={() => track("install_command_copied", { command: `@panelo-pro/${style}`, pm, edition, surface: "component_page_style" })}
-          />
-        </Step>
-      ) : null}
+      {style ? <StyleStep registry="@panelo-pro" style={style} pm={pm} setPm={setPm} edition={edition} /> : null}
     </ol>
   );
 }

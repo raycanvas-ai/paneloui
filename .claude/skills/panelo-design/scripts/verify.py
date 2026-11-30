@@ -1,7 +1,9 @@
 """Screenshot and measure a Panelo block: python -I verify.py <slug> [--url http://localhost:3000].
 
 Writes light, dark and RTL full pages plus 3x crops of every control to $TMPDIR/panelo-verify/<slug>/,
-and fails on any control part (thumb, indicator, badge) that leaves its control or sits unevenly inset.
+and fails on any control part (thumb, indicator, badge) that leaves its control or sits unevenly inset, and on any
+popup part that fades back in during its exit (opens every [aria-haspopup] trigger at 1280 and 390, closes by Escape
+and by an outside press).
 """
 import os, sys, tempfile
 from playwright.sync_api import sync_playwright
@@ -25,6 +27,20 @@ MEASURE = """sel => [...document.querySelectorAll(sel)].flatMap(el => {
   const name = el.getAttribute('aria-label') || el.textContent.trim().slice(0, 30) || el.dataset.slot;
   return [{ name, slot: part.dataset.slot, ...Object.fromEntries(Object.entries(g).map(([k, v]) => [k, +v.toFixed(1)])) }];
 })"""
+
+# Every part that starts an exit (gets data-ending-style) is sampled each frame until it unmounts or reopens; a rise of
+# 0.1+ in its painted opacity after it had faded below 0.1 is a rebound.
+REBOUND = """(() => { window.__rebounds = []; const seen = new WeakSet();
+  const eff = el => { let o = 1; for (let n = el; n && n.nodeType === 1; n = n.parentElement) o *= +getComputedStyle(n).opacity; return o };
+  const name = el => (el.getAttribute('role') || el.dataset.slot || el.tagName.toLowerCase()) + ' "' + (el.getAttribute('aria-label') || el.querySelector('h2')?.textContent || el.textContent || '').trim().slice(0, 24) + '"';
+  const track = el => { if (seen.has(el)) return; seen.add(el); let low = 1; const t0 = performance.now();
+    const tick = () => { if (!el.isConnected || el.hasAttribute('data-open') || performance.now() - t0 > 1500) return seen.delete(el);
+      if (el.checkVisibility()) { const o = eff(el); low = Math.min(low, o);
+        if (low < 0.1 && o > low + 0.1) { seen.delete(el); return window.__rebounds.push(`${name(el)} faded to ${low.toFixed(2)}, then back to ${o.toFixed(2)} before unmounting`) } }
+      requestAnimationFrame(tick) };
+    requestAnimationFrame(tick) };
+  new MutationObserver(ms => ms.forEach(m => m.target.hasAttribute('data-ending-style') && track(m.target))).observe(document, { subtree: true, attributes: true, attributeFilter: ['data-ending-style'] });
+})()"""
 
 failures = []
 with sync_playwright() as p:
@@ -68,8 +84,32 @@ with sync_playwright() as p:
     page.wait_for_timeout(400)
     page.screenshot(path=f"{out}/rtl.png", full_page=True)
     check("rtl")
+
+    # Exits: open every popup trigger, close it by Escape and by an outside press, and fail any part that fades out
+    # and then back in before it unmounts (UI SDK drops data-ending-style 2 frames after a part's own exit, while a
+    # slower backdrop or content keeps the popup shown: a dialog that "closes, opens and closes").
+    for w, h in [(1280, 900), (390, 844)]:
+        pg = browser.new_page(viewport={"width": w, "height": h})
+        pg.add_init_script(REBOUND)
+        pg.goto(f"{base}/preview/{slug}", wait_until="load", timeout=120000)
+        pg.wait_for_timeout(2500)
+        triggers = pg.locator("[aria-haspopup]:not([role=option]):not([role=menuitem])")
+        for i in range(triggers.count()):
+            t = triggers.nth(i)
+            if not t.is_visible() or not t.evaluate("e => e.getRootNode() === document"):
+                continue
+            for close in ("escape", "outside"):
+                try:
+                    t.click(timeout=2000)
+                except Exception:
+                    break
+                pg.wait_for_timeout(450)
+                pg.keyboard.press("Escape") if close == "escape" else pg.mouse.click(w - 4, h - 4)
+                pg.wait_for_timeout(700)
+        failures += [f"{w}px exit: {r}" for r in dict.fromkeys(pg.evaluate("window.__rebounds"))]
+        pg.close()
     browser.close()
 
 print(f"screenshots: {out}")
-print("\n".join(failures) if failures else "geometry: ok")
+print("\n".join(failures) if failures else "geometry and exits: ok")
 sys.exit(1 if failures else 0)

@@ -339,25 +339,29 @@ function buildEdition(edition: Edition) {
     const declared = (JSON.parse(read("components/application/docs/components-index.ts").match(/SDK_ONLY = (\[[^\]]*\])/)![1]) as string[]).filter((slug) => entries.has(slug));
     if (declared.sort().join() !== [...sdkOnly].sort().join()) throw new Error(`SDK_ONLY in components-index.ts is [${declared.join(", ")}], but the build found [${sdkOnly.join(", ")}] still on UI SDK`);
   }
-  // Style skills, Pro only: a Pro page's skill/ folder (in the private pro repo) becomes an item in registry-pro,
-  // never public/r. It installs the skill (.claude/skills for Claude Code, .agents/skills for Codex and Cursor) and the page
-  // itself, whose parts the skill builds from. The Base UI edition's skill installs the Base UI page.
+  // Style skills: a page's skill/ folder becomes its own item. It installs the skill (.claude/skills for Claude Code,
+  // .agents/skills for Codex and Cursor) and the page itself, whose parts the skill builds from. The Base UI edition's
+  // skill installs the Base UI page. A Pro page's skill (in the private pro repo) goes to registry-pro, never public/r;
+  // a free page's skill is free and goes to public/r beside its page.
   let styles = 0;
+  let freeStyles = 0;
   for (const e of catalogue) {
     const entry = entries.get(e.slug);
-    if (e.tier !== "pro" || !e.style || !entry || sdkOnly.includes(e.slug)) continue;
+    if (!e.style || !entry || sdkOnly.includes(e.slug)) continue;
+    const isPro = e.tier === "pro";
     const skill = `panelo-${e.style}`;
     const body = read(`${dirname(resolveFile(entry))}/skill/SKILL.md`);
-    write(PRO_OUT, {
+    write(isPro ? PRO_OUT : FREE_OUT, {
       name: named(e.style),
       type: "registry:item",
       title: `${e.name} style${edition === "base" ? " (Base UI)" : ""}`,
       description: `A skill that teaches your coding agent to build new pages in the ${e.name} style, from the page's own parts.`,
       ...BRAND(e.slug, `${e.name} style`),
-      registryDependencies: [`@panelo-pro/${named(e.slug)}`],
+      registryDependencies: [isPro ? `@panelo-pro/${named(e.slug)}` : `${SITE}/r/${named(e.slug)}.json`],
       files: [".claude", ".agents"].map((root) => file(`${root}/skills/${skill}/SKILL.md`, body)),
     } as Written);
-    styles++;
+    if (isPro) styles++;
+    else freeStyles++;
   }
   // The primitives, each once, following their own dependencies.
   const done = new Set<string>();
@@ -372,7 +376,7 @@ function buildEdition(edition: Edition) {
   }
   const label = edition === "base" ? "Base UI edition" : "UI SDK edition";
   console.log(
-    `Registry, ${label}: ${free} free items (+ demos), ${done.size} primitives${edition === "sdk" ? ", panelo-theme and agent-kit" : ""} in public/r; ${pro} Pro items and ${styles} style skills in registry-pro (private).` +
+    `Registry, ${label}: ${free} free items (+ demos), ${done.size} primitives${edition === "sdk" ? ", panelo-theme and agent-kit" : ""} and ${freeStyles} style skills in public/r; ${pro} Pro items and ${styles} style skills in registry-pro (private).` +
       (sdkOnly.length ? ` UI SDK only: ${sdkOnly.join(", ")}.` : ""),
   );
 }
