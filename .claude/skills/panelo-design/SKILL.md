@@ -38,6 +38,13 @@ Panelo is judged on taste, so "it renders" is not done. Done is: on-spec values,
 - Every transition gets `motion-reduce:transition-none` unless it only changes color or opacity.
 - Tailwind v4's `hover:` is already gated to hover-capable pointers; don't add hover effects through JS.
 
+### Popup exits and hand-offs (a dialog must never close, reopen and close)
+
+- **A closed part stays invisible.** UI SDK drops `data-ending-style` two frames after a part's own exit ends, but keeps the popup shown until its slowest part (backdrop or content) finishes. Any part that exits faster than its sibling fades back in for those frames. So every popup part with an exit also gets `data-closed:opacity-0` (the shared `ui/dialog` has it). Give a popup you build from a raw UI SDK part the same floor.
+- **One dialog handing off to another** (⌘K → a form) is a sequence, never a cut or an overlap: the first fades out, and the action runs from its `onOpenChangeComplete`, so the next fades in after it has gone. Both share one page-level dim that stays up through the swap (clear each backdrop with `overlayClassName`, including `transition-none`, and keep the dim on while the first is leaving). With a backdrop each, the page flashes through; with both panels fading at once, one shows under the other.
+- **No popup over a modal form.** A shortcut that opens a popup does nothing while a form is open, so dims never stack.
+- **A button that opens a dialog or sheet has `aria-haspopup="dialog"`.** Screen readers announce it, and `verify.py`'s exit check only reaches triggers that have it.
+
 ## Controls
 
 - Build controls from UI SDK parts so agents can operate them (Radio/RadioGroup, Switch, Select, Menu…). A native element only where UI SDK has no part.
@@ -71,7 +78,7 @@ With the dev server on :3000:
 python -I .claude/skills/panelo-design/scripts/verify.py <slug>   # e.g. settings-1
 ```
 
-It writes light, dark and RTL screenshots plus 3x crops of every switch, radio, checkbox, button, input and select into `$TMPDIR/panelo-verify/<slug>/`, and prints a failure for any part (thumb, indicator, badge) that sits outside its control or is inset unevenly. Then:
+It writes light, dark and RTL screenshots plus 3x crops of every switch, radio, checkbox, button, input and select into `$TMPDIR/panelo-verify/<slug>/`, and prints a failure for any part (thumb, indicator, badge) that sits outside its control or is inset unevenly. At 1280 and 390 it also opens every `[aria-haspopup]` trigger, closes it with Escape and with an outside press, and fails any popup part that fades back in during its exit. For a hand-off (one dialog opening another), record it and step the frames: the dim never lightens and the first dialog never shows under the second. Then:
 
 1. Look at every crop at 3x. Check alignment, insets, weight, optical centring, and that light and dark both read.
 2. Tab through the block: every control reachable, focus visible, Escape closes popups.

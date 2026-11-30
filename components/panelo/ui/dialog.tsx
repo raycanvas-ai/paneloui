@@ -48,21 +48,25 @@ function DialogClose({ asChild, children, ...props }: React.ComponentProps<typeo
     )
 }
 
+// `data-closed:opacity-0` on the backdrop and the content: UI SDK drops `data-ending-style` two frames after a part's
+// own exit ends, but keeps the popup shown until the slower part (backdrop or content) finishes. Without the closed
+// floor, the faster part fades back in for those frames and the dialog closes, reopens and closes.
 function DialogOverlay({ className, ...props }: React.ComponentProps<typeof DialogBackdrop>) {
     return (
         <DialogBackdrop
-            className={cn('fixed inset-0 z-50 bg-black/10 supports-backdrop-filter:backdrop-blur-xs transition-opacity duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0', className)}
+            className={cn('fixed inset-0 z-50 bg-black/10 supports-backdrop-filter:backdrop-blur-xs transition-opacity duration-200 data-closed:opacity-0 data-ending-style:opacity-0 data-starting-style:opacity-0', className)}
             {...props}
         />
     )
 }
 
-function DialogContent({ className, children, ...props }: React.ComponentProps<typeof DialogContentPrimitive>) {
+// `overlayClassName` styles the backdrop, as on SheetContent (e.g. a plain dim instead of the blur).
+function DialogContent({ className, overlayClassName, children, ...props }: React.ComponentProps<typeof DialogContentPrimitive> & { overlayClassName?: string }) {
     return (
         <>
-            <DialogOverlay />
+            <DialogOverlay className={overlayClassName} />
             <DialogContentPrimitive
-                className={cn('bg-popover text-popover-foreground fixed inset-0 z-50 m-auto grid h-fit max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] gap-4 overflow-y-auto rounded-xl p-6 ring-1 ring-foreground/10 outline-none transition-[opacity,scale] duration-200 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 sm:max-w-lg', className)}
+                className={cn('bg-popover text-popover-foreground fixed inset-0 z-50 m-auto grid h-fit max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] gap-4 overflow-y-auto rounded-xl p-6 ring-1 ring-foreground/10 outline-none transition-[opacity,scale] duration-200 data-closed:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 sm:max-w-lg', className)}
                 {...props}>
                 {children}
             </DialogContentPrimitive>
