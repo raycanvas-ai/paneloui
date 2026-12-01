@@ -2,11 +2,11 @@ import { after } from "next/server";
 
 import { capture, visitorId } from "@/lib/server/analytics";
 import { getUser } from "@/lib/server/auth";
-import { PLANS } from "@/components/application/site/pricing";
+import { PLANS, SALE, saleOn } from "@/components/application/site/pricing";
 import { dodo, limited, mode, PRODUCTS, siteOrigin } from "@/lib/server/dodo";
 
 // POST /checkout (form field `plan`: year | lifetime | startups) opens a Dodo checkout. Dodo's products are
-// priced at the site price, so no code is applied and the code box stays free for partner codes.
+// priced at the site price; while the sale runs its code is applied, otherwise the code box stays free.
 // This creates the session server-side (prefilled email, metadata) and redirects to it.
 // POST only: a GET would let crawlers and link prefetching create sessions. GET goes back to pricing.
 
@@ -38,6 +38,7 @@ export async function POST(request: Request) {
       product_cart: [{ product_id: product, quantity: 1 }],
       // USD to match the prices on the site; Dodo would otherwise open in the buyer's local currency.
       billing_currency: "USD",
+      ...(saleOn() && { discount_code: SALE.code }),
       // Dodo appends ?payment_id=…&status=…, which /account uses to record the licence straight away.
       return_url: `${origin}/account`,
       ...(user?.email && { customer: { email: user.email, name: user.name ?? user.email } }),

@@ -890,12 +890,6 @@ input[type="search"]::-webkit-search-cancel-button {
     }
 }
 
-/* The promo bar's light: one soft glow crossing the bar, then a pause (after snapcn's sale banner). */
-@keyframes site-banner-sweep {
-  0% { transform: translateX(-20vw) translateY(-50%); }
-  70%, 100% { transform: translateX(120vw) translateY(-50%); }
-}
-
 /* ---------------------------------------------------------------------------
  * Panelo component theme
  *

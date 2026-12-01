@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { Gift } from "@keyline-icons/react/duotone";
 import { RiArrowRightLine, RiCloseLine } from "@remixicon/react";
 
-import { LAUNCH_ENDS, LAUNCH_OFF } from "@/components/application/site/pricing";
+import { SALE } from "@/components/application/site/pricing";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -27,15 +27,11 @@ export function PromoBar() {
     const id = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(id);
   }, []);
-  if (now !== null && now >= LAUNCH_ENDS) return null;
+  if (now !== null && now >= SALE.ends) return null;
   if (!open || pathname?.startsWith("/preview") || pathname === "/agent-demo")
     return null;
   return (
-    <div className="relative h-[38px] overflow-hidden bg-site-banner-via bg-linear-to-b from-site-banner-from via-site-banner-via to-site-banner-to text-site-on-banner">
-      <span
-        aria-hidden
-        className="pointer-events-none absolute top-1/2 left-0 h-[200%] w-30 animate-[site-banner-sweep_7s_ease-in-out_infinite] bg-[radial-gradient(closest-side,rgb(255_255_255/0.36),rgb(255_255_255/0.16)_50%,transparent)] motion-reduce:hidden"
-      />
+    <div className="relative h-[38px] overflow-hidden bg-site-banner-via text-site-on-banner">
       <Link
         href="/#pricing"
         className="group relative flex h-full items-center justify-center gap-3 px-10 text-site-body"
@@ -44,11 +40,11 @@ export function PromoBar() {
           <Gift className="size-4 shrink-0" aria-hidden />
           <span className="truncate">
             <span className="font-semibold">
-              Early bird – ${LAUNCH_OFF} off Pro
+              ${SALE.off} off Pro: {SALE.code}
             </span>
             {now !== null && (
               <span className="tabular-nums">
-                , ends in {left(LAUNCH_ENDS - now)}
+                , ends in {left(SALE.ends - now)}
               </span>
             )}
           </span>
