@@ -36,7 +36,7 @@ export const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "When do the templates arrive?",
-    a: "December 1: three whole-app templates, one free and two in Pro. Every Pro plan includes the Pro ones, plans bought before launch too. 30+ more are in the works, with no dates yet: each ships when it's ready.",
+    a: "Panelo CRM, the free one, is out now on GitHub, with Base UI and UI SDK editions and its Figma file. The two Pro templates arrive soon. Every Pro plan includes the Pro ones, plans bought before launch too. 30+ more are in the works, with no dates yet: each ships when it's ready.",
   },
   {
     q: "What is a style skill?",

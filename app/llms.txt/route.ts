@@ -3,7 +3,7 @@ import { LEGAL } from "@/components/application/site/legal";
 import { PLANS } from "@/components/application/site/pricing";
 import { FAQ } from "@/components/application/site/faq";
 import { MAKER, PARTNER, REPO_URL, shippedEntries, SIBLINGS, UI_SDK_URL } from "@/components/application/site/seo";
-import { SITE, TEMPLATES_LAUNCH, TEMPLATES_UPCOMING } from "@/components/application/site/templates";
+import { SITE, TEMPLATE_OUT, TEMPLATES_LAUNCH, TEMPLATES_UPCOMING } from "@/components/application/site/templates";
 
 export const dynamic = "force-static";
 
@@ -51,7 +51,7 @@ export function GET() {
     "",
     TEMPLATES_LAUNCH.open
       ? `- [Templates](${SITE}/templates): whole-app Next.js dashboard templates.`
-      : `- ${TEMPLATES_LAUNCH.count} whole-app Next.js dashboard templates launch ${TEMPLATES_LAUNCH.date}: one free, the rest included in every Pro plan. ${SITE}/templates`,
+      : `- [${TEMPLATE_OUT.name}](${TEMPLATE_OUT.repo}) (free): ${TEMPLATE_OUT.tagline} ${TEMPLATES_LAUNCH.count - 1} more whole-app templates launch ${TEMPLATES_LAUNCH.date}, included in every Pro plan. ${SITE}/templates`,
     `- ${TEMPLATES_UPCOMING} more templates are in the works, with no dates yet.`,
     "",
     "## FAQ",

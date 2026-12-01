@@ -20,12 +20,27 @@ export type Template = {
 export const SITE = "https://www.paneloui.com";
 
 /**
- * Templates launch together on December 1, three of them. Until `open` flips, nothing about them is public:
- * /templates shows only that they're coming, their pages 404, the build packs no tarballs, /t/pro answers 404,
- * and the demo subdomains redirect to /templates. On launch day: add the third template to TEMPLATES, set
- * `open: true`, and follow "Templates" in deploy/README.md.
+ * Three templates, launching as each is ready. Until `open` flips, the catalogue stays private: /templates shows
+ * the one that's out (TEMPLATE_OUT) and that the rest are coming, their pages 404, the build packs no tarballs,
+ * /t/pro answers 404, and the demo subdomains redirect to /templates. On launch day: add the third template to
+ * TEMPLATES, set `open: true`, and follow "Templates" in deploy/README.md.
  */
-export const TEMPLATES_LAUNCH = { open: false, date: "December 1", count: 3 } as const;
+export const TEMPLATES_LAUNCH = { open: false, date: "soon", count: 3 } as const;
+
+/** Out ahead of the rest: free, on GitHub as one bundle (Base UI and UI SDK editions, plus the Figma file). */
+export const TEMPLATE_OUT = {
+  name: "Panelo CRM",
+  tagline: "A CRM for sales and customer teams: pipeline, contacts, tasks and notes. Base UI and UI SDK editions, with the Figma file.",
+  stack: "Next.js 16, Tailwind CSS v4, shadcn/ui, TypeScript",
+  repo: "https://github.com/raycanvas-ai/panelo-crm-template",
+  zip: "https://github.com/raycanvas-ai/panelo-crm-template/archive/refs/heads/main.zip",
+  bundle: [
+    { name: "Base UI edition", body: "shadcn/ui on Base UI" },
+    { name: "UI SDK edition", body: "shadcn/ui on Vercel's UI SDK" },
+    { name: "Figma file", body: "Every screen, matched to the code" },
+  ],
+  screens: ["Overview", "Analytics", "Tasks", "Contacts", "Notes", "Notifications"],
+} as const;
 
 /** After launch day: how many more templates are being built. Deliberately no date, they ship as each is ready. */
 export const TEMPLATES_UPCOMING = "30+";

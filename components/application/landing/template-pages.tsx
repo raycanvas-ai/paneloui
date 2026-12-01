@@ -2,12 +2,12 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { RiArrowLeftLine, RiArrowRightUpLine, RiCalendarEventLine, RiCheckLine } from "@remixicon/react";
+import { RiArrowLeftLine, RiArrowRightUpLine, RiCalendarEventLine, RiCheckLine, RiDownload2Line, RiGithubFill } from "@remixicon/react";
 
 import { ArrowLink, CONTAINER, CopyCommand, FOCUS, Heading, SECTION, SiteFooter, SiteHeader, TEXT_LINK } from "@/components/application/landing/landing-page";
 import { Chip, pill, ProTag } from "@/components/application/site/site-ui";
 import { PRO_FROM } from "@/components/application/site/pricing";
-import { downloadCommand, type Template, TEMPLATES, TEMPLATES_LAUNCH, TEMPLATES_UPCOMING } from "@/components/application/site/templates";
+import { downloadCommand, type Template, TEMPLATE_OUT, TEMPLATES, TEMPLATES_LAUNCH, TEMPLATES_UPCOMING } from "@/components/application/site/templates";
 import { cx } from "@/utils/cx";
 
 const shot = (t: Template, file: string) => `/templates/${t.slug}/${file}.webp`;
@@ -75,34 +75,75 @@ function MoreComing() {
   );
 }
 
-// What's coming, without showing any of it: one free, the rest in Pro.
-const TEASER = Array.from({ length: count }, (_, i) => ({ n: i + 1, tier: i === 0 ? ("free" as const) : ("pro" as const) }));
+// The free one is out; the rest show only that they're coming, both in Pro.
+const TEASER = Array.from({ length: count - 1 }, (_, i) => ({ n: i + 2 }));
 
 function TemplatesTeaser() {
+  const t = TEMPLATE_OUT;
+  const more = ["No", "One", "Two", "Three"][count - 1] ?? count - 1;
   return (
     <Page>
       <section className={cx(CONTAINER, SECTION)}>
-        <Heading as="h1" title="Templates." body={`${count} whole apps arrive ${date}: download one, run it, make it yours.`} />
-        <ul className="mt-14 grid gap-6 md:grid-cols-3">
+        <Heading as="h1" title="Templates." body={`Whole apps, not parts. ${t.name} is out, free; ${more.toLowerCase()} more arrive ${date}.`} />
+
+        <article className="mt-14 grid gap-10 rounded-3xl bg-site-surface p-6 ring-1 ring-site-hairline sm:p-8 lg:grid-cols-[1fr_320px] lg:gap-16">
+          <div className="flex flex-col gap-5">
+            <div className="flex items-center gap-2">
+              <h2 className="text-site-section text-site-ink">{t.name}</h2>
+              <Chip>Free</Chip>
+            </div>
+            <p className="max-w-[520px] text-site-text text-pretty text-site-muted">{t.tagline}</p>
+            <ul className="flex flex-wrap gap-1.5">
+              {t.screens.map((s) => (
+                <li key={s} className="inline-flex h-[26px] items-center rounded-full bg-site-pill px-2.5 text-site-chip text-site-ink">
+                  {s}
+                </li>
+              ))}
+            </ul>
+            <p className="text-site-body text-site-faint">{t.stack} · MIT</p>
+            <div className="mt-1 flex flex-wrap gap-2.5">
+              <a href={t.repo} target="_blank" rel="noreferrer" className={pill("primary", "lg")}>
+                <RiGithubFill aria-hidden />
+                Get it on GitHub
+              </a>
+              <a href={t.zip} className={pill("secondary", "lg")}>
+                <RiDownload2Line aria-hidden />
+                Download ZIP
+              </a>
+            </div>
+          </div>
+          <div className="flex flex-col gap-3">
+            <p className="text-site-body-medium text-site-ink">In the download</p>
+            <ul className="flex flex-col divide-y divide-site-hairline rounded-2xl bg-site-page ring-1 ring-site-hairline">
+              {t.bundle.map((b) => (
+                <li key={b.name} className="flex items-start gap-3 px-4 py-3.5">
+                  <RiCheckLine className="mt-0.5 size-4 shrink-0 text-site-ink" aria-hidden />
+                  <span className="flex flex-col">
+                    <span className="text-site-body-medium text-site-ink">{b.name}</span>
+                    <span className="text-site-body text-site-muted">{b.body}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </article>
+
+        <ul className="mt-6 grid gap-6 md:grid-cols-2">
           {TEASER.map((slot) => (
-            <li key={slot.n} className="flex flex-col gap-4">
-              <div className="grid aspect-[16/10] place-items-center rounded-2xl border border-dashed border-site-ring bg-site-surface">
-                <span className="flex items-center gap-2 text-site-body text-site-muted">
-                  <RiCalendarEventLine className="size-4" aria-hidden />
-                  {date}
-                </span>
-              </div>
-              <div className="flex items-center gap-2 px-1">
+            <li key={slot.n} className="flex items-center justify-between rounded-3xl border border-dashed border-site-ring px-6 py-5">
+              <span className="flex items-center gap-2">
                 <span className="text-site-body-medium text-site-ink">Template {slot.n}</span>
-                {slot.tier === "pro" ? <ProTag /> : <Chip>Free</Chip>}
-              </div>
+                <ProTag />
+              </span>
+              <span className="flex items-center gap-1.5 text-site-body text-site-muted">
+                <RiCalendarEventLine className="size-4" aria-hidden />
+                Coming soon
+              </span>
             </li>
           ))}
         </ul>
         <MoreComing />
-        <p className="mt-6 max-w-[560px] text-site-text text-pretty text-site-muted">
-          Each is a complete Next.js app with every screen built out, light and dark. Every Pro plan includes the Pro templates, plans bought before launch too.
-        </p>
+        <p className="mt-6 max-w-[560px] text-site-text text-pretty text-site-muted">Every Pro plan includes the Pro templates, plans bought before launch too.</p>
         <ArrowLink href="/#pricing" className="mt-6">
           See Pro plans
         </ArrowLink>
