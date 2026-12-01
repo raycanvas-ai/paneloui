@@ -438,14 +438,12 @@
   --color-site-cta-from:     #323137;
   --color-site-cta-to:       #201e25;
   --color-site-cta-text:     var(--color-neutral-50);
-  /* Pro accent and the promo bar: snapcn's brand blue (#1d6bff), lit top to bottom. */
+  /* Pro accent and its badge: snapcn's brand blue (#1d6bff). */
   --color-site-pro:          rgb(29 107 255 / 0.08);
   --color-site-pro-ring:     rgb(29 107 255 / 0.18);
   --color-site-pro-text:     #155dfc;
   --color-site-pro-icon:     #1d6bff;
-  --color-site-banner-from:  #2b7fff;
   --color-site-banner-via:   #1d6bff;
-  --color-site-banner-to:    #155dfc;
   --color-site-on-banner:    var(--color-white);
   /* Code: calm, low-chroma syntax colours for install commands and source on component pages. */
   --color-site-code-keyword: #8a3ffc;
@@ -930,9 +928,7 @@
   --color-site-pro-ring: var(--color-site-pro-ring);
   --color-site-pro-text: var(--color-site-pro-text);
   --color-site-pro-icon: var(--color-site-pro-icon);
-  --color-site-banner-from: var(--color-site-banner-from);
   --color-site-banner-via: var(--color-site-banner-via);
-  --color-site-banner-to: var(--color-site-banner-to);
   --color-site-on-banner: var(--color-site-on-banner);
   --color-site-code-keyword: var(--color-site-code-keyword);
   --color-site-code-string: var(--color-site-code-string);

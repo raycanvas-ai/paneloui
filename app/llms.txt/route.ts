@@ -1,6 +1,6 @@
 import { COMPONENT_SECTIONS } from "@/components/application/docs/components-index";
 import { LEGAL } from "@/components/application/site/legal";
-import { LAUNCH_OFF, listPrice, PLANS } from "@/components/application/site/pricing";
+import { PLANS } from "@/components/application/site/pricing";
 import { FAQ } from "@/components/application/site/faq";
 import { MAKER, PARTNER, REPO_URL, shippedEntries, SIBLINGS, UI_SDK_URL } from "@/components/application/site/seo";
 import { SITE, TEMPLATES_LAUNCH, TEMPLATES_UPCOMING } from "@/components/application/site/templates";
@@ -37,7 +37,7 @@ export function GET() {
     ...PLANS.map((p) =>
       p.price === null
         ? `- ${p.name}: free. ${p.blurb}`
-        : `- ${p.name}: $${p.price} once (list $${listPrice(p)}, $${LAUNCH_OFF} launch discount included). ${p.blurb}`,
+        : `- ${p.name}: $${p.price} once. ${p.blurb}`,
     ),
     "- One-time payments in USD through Dodo Payments (merchant of record). No subscription.",
     "",

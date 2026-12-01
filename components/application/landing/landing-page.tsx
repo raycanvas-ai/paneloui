@@ -12,7 +12,8 @@ import { ALL_ENTRIES, COMPONENT_SECTIONS, installCommand } from "@/components/ap
 import { AGENT_DEMO } from "@/components/application/docs/docs-shell";
 import { FAQ } from "@/components/application/site/faq";
 import { WallOfLoveSection } from "@/components/application/landing/wall-of-love";
-import { LAUNCH_OFF, PLANS, PRO_FROM } from "@/components/application/site/pricing";
+import { PLANS, PRO_FROM, SALE, saleOn } from "@/components/application/site/pricing";
+import { TEMPLATES_LAUNCH } from "@/components/application/site/templates";
 import { ScreenFrame } from "@/components/application/docs/preview-frames";
 import { AuthButton } from "@/components/application/site/auth-button";
 import { CONTAINER, FOCUS, SECTION, TEXT_LINK } from "@/components/application/site/layout-classes";
@@ -591,9 +592,9 @@ function Hero() {
   return (
     <section className="pt-16 sm:pt-24">
       <div className={cx(CONTAINER, "flex flex-col items-center text-center")}>
-        <Link href="/#pricing" className={cx("group inline-flex items-center gap-2 rounded-full bg-site-pro py-0.5 ps-0.5 pe-3 text-site-body-medium text-site-pro-text shadow-site-pro transition-[filter] duration-150 hover:brightness-[0.97]", FOCUS)}>
-          <span className="rounded-full bg-linear-to-b from-site-banner-from to-site-banner-to px-2 py-px text-site-chip text-site-on-banner">${LAUNCH_OFF} OFF</span>
-          Early-bird launch deal
+        <Link href="/templates" className={cx("group inline-flex items-center gap-2 rounded-full bg-site-pro py-0.5 ps-0.5 pe-3 text-site-body-medium text-site-pro-text shadow-site-pro transition-[filter] duration-150 hover:brightness-[0.97]", FOCUS)}>
+          <span className="rounded-full bg-site-banner-via px-2 py-px text-site-chip text-site-on-banner">{TEMPLATES_LAUNCH.open ? "New" : "Soon"}</span>
+          Whole-app Next.js templates
           <RiArrowRightLine className="size-4 transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden />
         </Link>
         <h1 className="mt-6 max-w-[920px] text-site-display-sm text-balance sm:text-site-display lg:text-[4.75rem] lg:leading-[1.02] lg:tracking-[-0.045em]">
@@ -935,9 +936,13 @@ function TemplatesSection() {
  * is lifted with a surface, ring and shadow, not colour.
  */
 function PricingSection() {
+  // The page is prerendered, so the sale is assumed on and checked again in the browser: once it ends the
+  // cards drop to the plain price, matching /checkout, which stops applying the code at the same moment.
+  const [sale, setSale] = useState(true);
+  useEffect(() => setSale(saleOn()), []);
   return (
     <section id="pricing" className={cx(CONTAINER, SECTION, "scroll-mt-14")}>
-      <Heading title="Pay once, own the code." body={`No subscription, and $${LAUNCH_OFF} off every Pro plan while the launch lasts.`} />
+      <Heading title="Pay once, own the code." body="No subscription. One payment gets every Pro page, calendar and app template." />
       <ul className="mt-14 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {PLANS.map((plan) => (
           <li
@@ -957,14 +962,14 @@ function PricingSection() {
             {/* Three lines reserved, so a shorter blurb doesn't lift this card's price above its neighbours'. */}
             <p className="mt-2 min-h-[4.125rem] text-site-body text-pretty text-site-muted">{plan.blurb}</p>
             <p className="mt-5 flex items-baseline gap-2 tabular-nums">
-              {plan.price !== null && (
+              {sale && plan.price !== null && (
                 <span className="text-site-plan text-site-faint line-through">
-                  <span className="sr-only">Was </span>${plan.price + LAUNCH_OFF}
+                  <span className="sr-only">Was </span>${plan.price}
                 </span>
               )}
-              <span className="text-site-price text-site-ink">{plan.price === null ? "Free" : `$${plan.price}`}</span>
+              <span className="text-site-price text-site-ink">{plan.price === null ? "Free" : `$${sale ? plan.price - SALE.off : plan.price}`}</span>
             </p>
-            <p className="mt-1 text-site-body text-site-muted">{plan.price === null ? "No card required" : "Paid once, all in Pro"}</p>
+            <p className="mt-1 text-site-body text-site-muted">{plan.price === null ? "No card required" : sale ? `With code ${SALE.code}` : "Paid once, all in Pro"}</p>
             {/* Buying is a POST, so crawlers and link prefetching never open checkout sessions. */}
             {plan.plan ? (
               <form method="post" action="/checkout" className="mt-6">
@@ -979,14 +984,6 @@ function PricingSection() {
                 {plan.cta}
               </Link>
             )}
-            {/* The launch discount is built into the Dodo price, so checkout opens at this price with its code box free. */}
-            <p className="mt-3 flex h-5 items-center justify-center gap-1.5 text-site-chip text-site-muted">
-              {plan.price !== null && (
-                <>
-                  <RiCheckLine className="size-3.5 text-site-faint" aria-hidden />${LAUNCH_OFF} launch discount included
-                </>
-              )}
-            </p>
             <ul className="mt-5 flex flex-col gap-2.5 border-t border-site-hairline pt-6">
               {plan.features.map((feature) => (
                 <li key={feature} className="flex items-start gap-2.5 text-site-body text-site-ink">
@@ -1215,7 +1212,7 @@ function HalftoneHands() {
 const TEXT_HALO =
   "[text-shadow:0_0_4px_var(--color-site-preview),0_0_10px_var(--color-site-preview),0_0_18px_var(--color-site-preview),0_0_28px_var(--color-site-preview)]";
 
-/** The last ask before the footer: start free, or take Pro while the early-bird price lasts. */
+/** The last ask before the footer: start free, or take Pro. */
 function CtaSection() {
   return (
     <section className={cx(CONTAINER, "pb-20 sm:pb-28")}>
@@ -1225,7 +1222,7 @@ function CtaSection() {
           <span className="text-site-ink">Ship the dashboard.</span> <span className="text-site-muted">Let agents run it.</span>
         </h2>
         <p className={cx("relative mt-4 max-w-[520px] text-site-lead text-pretty text-site-muted", TEXT_HALO)}>
-          Start with the free components, or get every Pro page from ${PRO_FROM} once, ${LAUNCH_OFF} off while early bird lasts.
+          Start with the free components, or get every Pro page from ${PRO_FROM} once.
         </p>
         <div className="relative mt-8 flex w-full flex-col justify-center gap-2 sm:w-auto sm:flex-row">
           <Link href="/#pricing" className={pill("primary", "lg")}>
