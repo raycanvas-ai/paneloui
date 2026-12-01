@@ -13,7 +13,7 @@ const PLACES = [
   { href: "/components", title: "Components", body: "Charts, pages and blocks for shadcn/ui." },
   { href: "/agent-demo", title: "Agent demo", body: "Watch an AI agent run a live dashboard." },
   { href: "/blog", title: "Blog", body: "Guides to shadcn/ui, UI SDK and Tailwind CSS v4." },
-  { href: "/templates", title: "Templates", body: "Whole apps, from December 1." },
+  { href: "/templates", title: "Templates", body: "Whole apps. Panelo CRM is out, free." },
 ];
 
 /** Every unknown URL: the site chrome stays, so a wrong link is one click from the right page. */

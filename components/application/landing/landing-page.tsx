@@ -924,7 +924,7 @@ function TemplatesSection() {
         ))}
       </Tabs>
       <ArrowLink href="/templates" className="mt-8">
-        Whole-app templates arrive December 1: three of them, one free
+        Panelo CRM, a free whole-app template, is out. Two more arrive soon
       </ArrowLink>
     </section>
   );
