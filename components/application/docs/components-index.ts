@@ -136,6 +136,8 @@ export const COMPONENT_SECTIONS: Section[] = [
     wide: true,
     entries: [
       pro("Team Member Profile", "profile-pages-2", "Profile with a banner and verified avatar, a ringing video call and a message drawer that replies, an expanding about with contact details, and sortable role cards that open each role's story."),
+      free("CRM Company Page", "dashboard-pages-17", "A company record in a CRM, in its app shell: a workspace sidebar, a top bar with a star, the company with its relationship strength and last email, underline tabs with live counts over a timeline grouped by when, and record details beside it. Upcoming folds behind Show more, every group folds, Filters narrows by type, each meeting opens its guest list with RSVPs. Details become a sheet below 1280px, the sidebar a drawer below 1024px. Keyline icons.", "company-record-style"),
+      free("CRM Contact Page", "profile-pages-3", "A contact record with no app shell: breadcrumb and Create, the person with email, call, meeting, task, list and edit actions, contact and about panels you reorder by drag or arrow keys, a live local clock, segmented tabs over activity, tasks with a status menu, calls, deals with a stage meter and email, and the company with industries, keywords and links. Create-task, log and edit forms, toasts with Undo. One screen tall at 1280px, each column scrolling on its own. Keyline icons.", "contact-record-style"),
       free("Designer Profile", "profile-pages-1", "Designer profile with cover and verified avatar, follow, hire request and message thread, an about card that expands, save-to-list, skills that filter a case-study carousel, and a detail view per project."),
     ],
   },
