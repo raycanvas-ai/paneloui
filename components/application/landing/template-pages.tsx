@@ -10,7 +10,7 @@ import { PRO_FROM } from "@/components/application/site/pricing";
 import { downloadCommand, type Template, TEMPLATE_OUT, TEMPLATES, TEMPLATES_LAUNCH, TEMPLATES_UPCOMING } from "@/components/application/site/templates";
 import { cx } from "@/utils/cx";
 
-const shot = (t: Template, file: string) => `/templates/${t.slug}/${file}.webp`;
+const shot = (slug: string, file: string) => `/templates/${slug}/${file}.webp`;
 
 const { open, date, count } = TEMPLATES_LAUNCH;
 
@@ -25,6 +25,39 @@ function Frame({ src, alt, className }: { src: string; alt: string; className?: 
       {/* eslint-disable-next-line @next/next/no-img-element -- fixed-size screenshots, already WebP at display size. */}
       <img src={src} alt={alt} width={1440} height={900} className="aspect-[16/10] w-full rounded-[10px] bg-site-preview object-cover object-top ring-1 ring-site-hairline" />
     </div>
+  );
+}
+
+/** The cover screenshot and a strip of every screen; picking one swaps the cover instantly (no fade). */
+function Gallery({ slug, name, shots }: { slug: string; name: string; shots: readonly { file: string; label: string }[] }) {
+  const [active, setActive] = useState(shots[0].file);
+  return (
+    <>
+      <Frame src={shot(slug, active)} alt={`${name}, ${shots.find((s) => s.file === active)?.label}`} />
+      <div role="tablist" aria-label="Screens" className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-6">
+        {shots.map((s) => (
+          <button
+            key={s.file}
+            type="button"
+            role="tab"
+            aria-selected={active === s.file}
+            onClick={() => setActive(s.file)}
+            className={cx("flex min-w-0 cursor-pointer flex-col gap-2 rounded-xl text-start", FOCUS)}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element -- thumbnail of the same WebP. */}
+            <img
+              src={shot(slug, s.file)}
+              alt=""
+              className={cx(
+                "aspect-[16/10] w-full rounded-lg object-cover object-top ring-1 transition-[box-shadow,opacity] duration-150",
+                active === s.file ? "opacity-100 ring-2 ring-site-ink" : "opacity-70 ring-site-hairline hover:opacity-100",
+              )}
+            />
+            <span className={cx("truncate text-site-body", active === s.file ? "text-site-ink" : "text-site-muted")}>{s.label}</span>
+          </button>
+        ))}
+      </div>
+    </>
   );
 }
 
@@ -48,7 +81,7 @@ export function TemplatesIndex() {
         <div className="mt-14 grid gap-6 md:grid-cols-2">
           {TEMPLATES.map((t) => (
             <Link key={t.slug} href={`/templates/${t.slug}`} className={cx("group flex flex-col gap-5 rounded-3xl", FOCUS)}>
-              <Frame src={shot(t, t.shots[0].file)} alt={`${t.name}, ${t.shots[0].label}`} className="transition-transform duration-200 group-hover:-translate-y-0.5 motion-reduce:transition-none" />
+              <Frame src={shot(t.slug, t.shots[0].file)} alt={`${t.name}, ${t.shots[0].label}`} className="transition-transform duration-200 group-hover:-translate-y-0.5 motion-reduce:transition-none" />
               <div className="flex flex-col gap-1.5 px-1">
                 <div className="flex items-center gap-2">
                   <span className="text-site-section text-site-ink">{t.name}</span>
@@ -86,23 +119,24 @@ function TemplatesTeaser() {
       <section className={cx(CONTAINER, SECTION)}>
         <Heading as="h1" title="Templates." body={`Whole apps, not parts. ${t.name} is out, free; ${more.toLowerCase()} more arrive ${date}.`} />
 
-        <article className="mt-14 grid gap-10 rounded-3xl bg-site-surface p-6 ring-1 ring-site-hairline sm:p-8 lg:grid-cols-[1fr_320px] lg:gap-16">
+        <div className="mt-14">
+          <Gallery slug={t.slug} name={t.name} shots={t.shots} />
+        </div>
+
+        <article className="mt-10 grid gap-10 rounded-3xl bg-site-surface p-6 ring-1 ring-site-hairline sm:p-8 lg:grid-cols-[1fr_320px] lg:gap-16">
           <div className="flex flex-col gap-5">
             <div className="flex items-center gap-2">
               <h2 className="text-site-section text-site-ink">{t.name}</h2>
               <Chip>Free</Chip>
             </div>
             <p className="max-w-[520px] text-site-text text-pretty text-site-muted">{t.tagline}</p>
-            <ul className="flex flex-wrap gap-1.5">
-              {t.screens.map((s) => (
-                <li key={s} className="inline-flex h-[26px] items-center rounded-full bg-site-pill px-2.5 text-site-chip text-site-ink">
-                  {s}
-                </li>
-              ))}
-            </ul>
             <p className="text-site-body text-site-faint">{t.stack} · MIT</p>
             <div className="mt-1 flex flex-wrap gap-2.5">
-              <a href={t.repo} target="_blank" rel="noreferrer" className={pill("primary", "lg")}>
+              <a href={t.demo} target="_blank" rel="noreferrer" className={pill("primary", "lg")}>
+                Open the live demo
+                <RiArrowRightUpLine aria-hidden />
+              </a>
+              <a href={t.repo} target="_blank" rel="noreferrer" className={pill("secondary", "lg")}>
                 <RiGithubFill aria-hidden />
                 Get it on GitHub
               </a>
@@ -155,7 +189,6 @@ function TemplatesTeaser() {
 /** /templates/<slug>: what it is, a look at every area, and the command that gets it. */
 export function TemplateDetail({ slug }: { slug: string }) {
   const t = TEMPLATES.find((x) => x.slug === slug)!;
-  const [active, setActive] = useState(t.shots[0].file);
   const steps = [
     {
       title: "Download",
@@ -216,30 +249,7 @@ export function TemplateDetail({ slug }: { slug: string }) {
       </section>
 
       <section className={cx(CONTAINER, "mt-14")}>
-        <Frame src={shot(t, active)} alt={`${t.name}, ${t.shots.find((s) => s.file === active)?.label}`} />
-        <div role="tablist" aria-label="Screens" className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-6">
-          {t.shots.map((s) => (
-            <button
-              key={s.file}
-              type="button"
-              role="tab"
-              aria-selected={active === s.file}
-              onClick={() => setActive(s.file)}
-              className={cx("flex cursor-pointer flex-col gap-2 rounded-xl text-start", FOCUS)}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element -- thumbnail of the same WebP. */}
-              <img
-                src={shot(t, s.file)}
-                alt=""
-                className={cx(
-                  "aspect-[16/10] w-full rounded-lg object-cover object-top ring-1 transition-[box-shadow,opacity] duration-150",
-                  active === s.file ? "opacity-100 ring-2 ring-site-ink" : "opacity-70 ring-site-hairline hover:opacity-100",
-                )}
-              />
-              <span className={cx("text-site-body", active === s.file ? "text-site-ink" : "text-site-muted")}>{s.label}</span>
-            </button>
-          ))}
-        </div>
+        <Gallery slug={t.slug} name={t.name} shots={t.shots} />
       </section>
 
       <section className={cx(CONTAINER, SECTION)}>
