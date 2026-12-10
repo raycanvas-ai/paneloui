@@ -51,7 +51,7 @@ export function GET() {
     "",
     TEMPLATES_LAUNCH.open
       ? `- [Templates](${SITE}/templates): whole-app Next.js dashboard templates.`
-      : `- [${TEMPLATE_OUT.name}](${TEMPLATE_OUT.repo}) (free): ${TEMPLATE_OUT.tagline} ${TEMPLATES_LAUNCH.count - 1} more whole-app templates launch ${TEMPLATES_LAUNCH.date}, included in every Pro plan. ${SITE}/templates`,
+      : `- [${TEMPLATE_OUT.name}](${TEMPLATE_OUT.repo}) (free, live demo: ${TEMPLATE_OUT.demo}): ${TEMPLATE_OUT.tagline} ${TEMPLATES_LAUNCH.count - 1} more whole-app templates launch ${TEMPLATES_LAUNCH.date}, included in every Pro plan. ${SITE}/templates`,
     `- ${TEMPLATES_UPCOMING} more templates are in the works, with no dates yet.`,
     "",
     "## FAQ",

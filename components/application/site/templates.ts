@@ -29,7 +29,9 @@ export const TEMPLATES_LAUNCH = { open: false, date: "soon", count: 3 } as const
 
 /** Out ahead of the rest: free, on GitHub as one bundle (Base UI and UI SDK editions, plus the Figma file). */
 export const TEMPLATE_OUT = {
+  slug: "panelo-crm",
   name: "Panelo CRM",
+  demo: "https://panelo-crm-template.vercel.app",
   tagline: "A CRM for sales and customer teams: pipeline, contacts, tasks and notes. Base UI and UI SDK editions, with the Figma file.",
   stack: "Next.js 16, Tailwind CSS v4, shadcn/ui, TypeScript",
   repo: "https://github.com/raycanvas-ai/panelo-crm-template",
@@ -39,7 +41,15 @@ export const TEMPLATE_OUT = {
     { name: "UI SDK edition", body: "shadcn/ui on Vercel's UI SDK" },
     { name: "Figma file", body: "Every screen, matched to the code" },
   ],
-  screens: ["Overview", "Analytics", "Tasks", "Contacts", "Notes", "Notifications"],
+  /** Screenshots in public/templates/panelo-crm/, first one is the cover. */
+  shots: [
+    { file: "overview", label: "Overview" },
+    { file: "analytics", label: "Analytics" },
+    { file: "tasks", label: "Tasks" },
+    { file: "contacts", label: "Contacts" },
+    { file: "notes", label: "Notes" },
+    { file: "notifications", label: "Notifications" },
+  ],
 } as const;
 
 /** After launch day: how many more templates are being built. Deliberately no date, they ship as each is ready. */
