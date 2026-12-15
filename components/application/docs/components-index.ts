@@ -95,7 +95,7 @@ export const COMPONENT_SECTIONS: Section[] = [
       pro("Time Tracking Calendar", "calendars-1", "Time-tracking week: log entries from a top bar, drag to move or resize, click or drag to add, labels, favourites, search, and a Customize panel that remembers your layout."),
       pro("Issue Calendar", "calendars-2", "Month and week calendar of issues: multi-day spans, drag to reschedule or stretch, a category panel you can drag from, tick-off sync, filters, search and a phone agenda."),
       free("Planner Calendar", "calendars-3", "Week planner with a to-do sidebar: day, week and month views, a live now-line and next-up card, event cards with members, join link and replies, click-to-add events and a month picker. Sidebar folds to a drawer, Keyline icons."),
-      free("Appointment Calendar", "calendars-4", "Booking calendar for studios, salons and clinics: day, week, month and staff views, status and staff filters, stat cards with week-on-week trends, click-a-slot booking, appointment cards with status, a waitlist with auto-fill and undo. Keyline icons."),
+      free("Appointment Calendar", "calendars-4", "Booking calendar for studios, salons and clinics, in its app shell: a workspace sidebar with a location switcher and search that folds away and becomes a drawer on phones; day, week, month and staff views, status and staff filters, stat cards with week-on-week trends, click-a-slot booking with a hover ghost, an appointment popover whose status bar folds open six status chips, and a docked waitlist with Waiting, Expired and Booked tabs, Book Now and auto-fill with Undo. Statuses, services, staff, hours, accent, locale, currency and every label are props, and the calendar also works without the shell. Keyline icons.", "appointment-calendar-style"),
     ],
   },
   {
@@ -111,11 +111,13 @@ export const COMPONENT_SECTIONS: Section[] = [
   {
     id: "chat",
     title: "Chat",
-    blurb: "Team chat with channels, threads, calls and an AI catch-up.",
+    blurb: "Team chat with channels, threads, calls and an AI catch-up, an AI agent chat whose work streams live, and a content studio that writes from a recording.",
     kind: "screen",
     wide: true,
     entries: [
       pro("Team Chat", "dashboard-pages-15", "A team chat channel beside an icon rail and chat sidebar: messages with meeting, file and code attachments, a call event, threads that fold open, quick reactions, an AI catch-up of the day, and tabs for the channel's team, docs, meetings and projects."),
+      pro("AI Agent Chat", "dashboard-pages-18", "An AI agent chat in its app shell: a workspace sidebar with tools, pinned and chat history, a thread where the agent's work log streams live (the sources it searched, each step as it runs, a timer) and settles into Worked for 3m38s, answers that stream word by word, a question with choice cards, a composer with agents and search, and a theme accent, playback speed and settle behaviour you set as props. Keyline icons.", "agent-chat-style"),
+      pro("Content Studio", "dashboard-pages-19", "Turn a recording into content, in its app shell: a studio sidebar with shows that fold under a caret and search, a chat whose work log folds open step by step (thoughts, memory, the sources it searched) and streams its answer live, the draft it wrote, and cards that send it to your queue, newsletter or clips. Beside it the recording: a summary, the poster, a transcript you filter by speaker and edit in place, clips, and a docked player whose clock lights the line being spoken. Attachments, models, accent and every list are props; the transcript becomes a sheet below 1280px and the sidebar a drawer below 1024px. Keyline icons.", "content-studio-style"),
     ],
   },
   {

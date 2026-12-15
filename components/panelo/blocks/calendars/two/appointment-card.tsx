@@ -1,576 +1,328 @@
 "use client";
 
-import {
-  useRef,
-  useState,
-  type ComponentType,
-  type ReactNode,
-  type SVGProps,
-} from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import {
   ArrowRight,
-  Bin,
+  Check,
   ChevronDown,
+  ChevronUp,
+  CircleCheck,
   CircleUser,
   Clock,
   Dumbbell,
   NotebookPen,
-  Phone,
-  SquarePen,
   X,
 } from "@keyline-icons/react";
+import { Radio, RadioGroup } from "@ui-sdk/react/radio";
 
 import { Checkbox } from "@/components/panelo/ui/checkbox";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-} from "@/components/panelo/ui/select";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/panelo/ui/tooltip";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/panelo/ui/collapsible";
+import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/panelo/ui/select";
 import { cn } from "@/components/panelo/lib/utils";
 
+import type { Appointment, Customer, Icon, Service, Staff, StatusDef, Tone } from "./data";
 import {
-  STATUSES,
-  type Appointment,
-  type Customer,
-  type Service,
-  type Staff,
-  type Status,
-} from "./data";
-import {
-  clock,
-  duration,
-  fmt,
+  at,
+  focusRing,
+  fold,
+  hue,
+  initialsOf,
+  inkOn,
+  solid,
   minutesOf,
-  money,
-  range,
+  popup,
+  press,
+  pressSmall,
   sameDay,
+  statusKind,
   tint,
   tone,
+  toneFor,
+  type Format,
+  type SchedulerLabels,
 } from "./lib";
 
 /* -------------------------------------------------------------------------- */
-/*  The appointment popover: details with status and quick actions, or the     */
-/*  form for a new or edited booking. Nothing changes until Save.             */
+/*  The appointment popover's content: one editable card. The status bar on    */
+/*  top folds open the status chips (a status applies at once to a saved       */
+/*  booking); every other field waits for Save.                               */
 /* -------------------------------------------------------------------------- */
 
-type Icon = ComponentType<SVGProps<SVGSVGElement>>;
-
 export type CardCtx = {
+  statuses: StatusDef[];
   staff: Staff[];
   customers: Customer[];
   services: Service[];
+  /** Saved bookings; drafts are not in here. */
   appointments: Appointment[];
   staffById: Map<string, Staff>;
   customerById: Map<string, Customer>;
   serviceById: Map<string, Service>;
-  draft: string | null;
+  statusById: Map<string, StatusDef>;
+  labels: SchedulerLabels;
+  fmt: Format;
+  slotMinutes: number;
+  /** The status grid's fold, remembered across popovers. */
+  statusOpen: boolean;
+  setStatusOpen: (open: boolean) => void;
+  /** Closes the popover (and discards a draft). */
   close: () => void;
-  edit: (id: string) => void;
-  stopEditing: () => void;
-  save: (id: string, patch: Partial<Appointment>, repeatWeeks: number) => void;
-  cancelAppointment: (id: string) => void;
-  setStatus: (id: string, status: Status) => void;
+  /** Commits a new or edited booking; the popover stays open for edits and closes for new ones. */
+  save: (appt: Appointment, repeatWeeks: number) => void;
+  /** Immediate, saved bookings only. */
+  setStatus: (id: string, status: string) => void;
 };
 
-export const focusRing =
-  "outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background";
-/** A teal from the theme's cyan, so it follows the theme. */
-export const TEAL = "var(--tone-cyan-solid)";
-// Inline controls read as text until hovered; the primitive's up-down glyph gives way to a chevron.
-const inline = cn(
-  "-ms-1.5 h-auto w-auto cursor-pointer gap-1.5 rounded-[7px] border-0 bg-transparent px-1.5 py-1 shadow-none hover:bg-foreground/[0.05] dark:bg-transparent dark:hover:bg-foreground/[0.06] aria-expanded:bg-foreground/[0.05] [&>svg:last-child]:hidden",
-  focusRing,
-);
-
 export function Avatar({
+  name,
   initials,
-  t,
+  tone: t,
+  id,
   size = 28,
   className,
 }: {
-  initials: string;
-  t: Customer["tone"];
+  name: string;
+  initials?: string;
+  tone?: Tone;
+  id?: string;
   size?: number;
   className?: string;
 }) {
+  const k = toneFor(id ?? name, t);
   return (
     <span
       aria-hidden
-      className={cn(
-        "grid shrink-0 place-items-center rounded-full font-semibold text-white",
-        className,
-      )}
+      className={cn("grid! shrink-0 place-items-center rounded-full leading-none font-semibold", className)}
       style={{
         width: size,
         height: size,
-        fontSize: Math.round(size * 0.4),
-        background: tone(t),
+        fontSize: Math.round(size * 0.38),
+        background: solid(k),
+        color: inkOn(k),
       }}
     >
-      {initials}
+      {initialsOf(name, initials)}
     </span>
   );
 }
 
-function BandAction({
-  label,
-  icon: I,
-  onClick,
-}: {
-  label: string;
-  icon: Icon;
-  onClick: () => void;
-}) {
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <button
-          type="button"
-          aria-label={label}
-          onClick={onClick}
-          className={cn(
-            "grid size-[22px] cursor-pointer place-items-center rounded-[6px] text-white/85 transition-colors hover:bg-white/20 hover:text-white",
-            focusRing,
-          )}
-        >
-          <I className="size-[14px]" aria-hidden />
-        </button>
-      </TooltipTrigger>
-      <TooltipContent side="top">{label}</TooltipContent>
-    </Tooltip>
-  );
-}
+// Inline selects read as text until hovered; the stock up-down glyph gives way to a visible chevron.
+const inline = cn(
+  "-ms-1.5 h-auto w-auto cursor-pointer gap-1.5 rounded-lg border-0 bg-transparent px-1.5 py-1 shadow-none transition-[background-color] duration-150 ease-out hover:bg-foreground/[0.05] aria-expanded:bg-foreground/[0.05] dark:bg-transparent dark:hover:bg-foreground/[0.06] [&>svg:last-child]:hidden",
+  focusRing,
+);
+const chevron = <ChevronDown className="size-3.5 text-muted-foreground" aria-hidden />;
 
-/** The coloured band on top, in the staff member's colour. */
-function Band({
-  t,
-  children,
-  actions,
-}: {
-  t: Staff["tone"];
-  children: ReactNode;
-  actions?: ReactNode;
-}) {
+function Row({ icon: I, label, children, className }: { icon: Icon; label?: string; children: ReactNode; className?: string }) {
   return (
-    <div
-      className="relative flex h-6 shrink-0 items-center justify-center px-16 text-[12.5px] leading-4 font-semibold text-white"
-      style={{ background: tone(t) }}
-    >
-      <span className="truncate">{children}</span>
-      {actions ? (
-        <span className="absolute end-1 flex items-center">{actions}</span>
-      ) : null}
-    </div>
-  );
-}
-
-function Row({
-  icon: I,
-  label,
-  children,
-  className,
-}: {
-  icon: Icon;
-  label?: string;
-  children: ReactNode;
-  className?: string;
-}) {
-  return (
-    <div
-      className={cn(
-        "flex gap-2.5 border-b border-border/60 py-[15px] ps-5 pe-4 last:border-b-0",
-        className,
-      )}
-    >
-      <I
-        className="mt-[3px] size-[14px] shrink-0 text-foreground/45"
-        aria-hidden
-      />
+    <div className={cn("flex gap-2.5 border-b border-border/70 py-3.5 ps-5 pe-4", className)}>
+      <I className="mt-[3px] size-3.5 shrink-0 text-muted-foreground" aria-hidden />
       <div className="min-w-0 flex-1">
-        {label ? (
-          <p className="mb-1 text-[12.5px] leading-4 text-foreground/45">
-            {label}
-          </p>
-        ) : null}
+        {label ? <p className="mb-1 text-[12.5px] leading-4 text-muted-foreground">{label}</p> : null}
         {children}
       </div>
     </div>
   );
 }
 
-/** The popover's frame: a faint wash of the staff colour from the corner. */
-export function cardGlow(t: Staff["tone"]) {
-  return {
-    backgroundImage: `radial-gradient(90% 60% at 0% 100%, color-mix(in oklch, ${tone(t)} 7%, transparent), transparent 70%)`,
-  };
-}
-
-const primary = cn(
-  "h-[38px] cursor-pointer rounded-[10px] px-3.5 text-[14px] font-medium text-white shadow-[0_1px_2px_rgb(0_0_0/0.12),inset_0_1px_0_rgb(255_255_255/0.2)] transition-[filter,opacity] hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-45",
-  focusRing,
-);
-const secondary = cn(
-  "h-[38px] cursor-pointer rounded-[10px] border border-border/90 bg-card px-3.5 text-[14px] font-medium text-foreground/75 shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition-colors hover:bg-muted/60 hover:text-foreground",
-  focusRing,
-);
-
-/* --------------------------------- Details --------------------------------- */
-
-export function AppointmentDetails({
-  appt: a,
-  ctx,
-}: {
-  appt: Appointment;
-  ctx: CardCtx;
-}) {
-  const customer = ctx.customerById.get(a.customer);
-  const service = ctx.serviceById.get(a.service);
-  const who = ctx.staffById.get(a.staff);
-  const t = who?.tone ?? "blue";
-  const minutes = Math.round((+a.end - +a.start) / 60_000);
-  const status = STATUSES.find((s) => s.id === a.status)!;
-  const next: { status: Status; label: string } | null =
-    a.status === "booked"
-      ? { status: "confirmed", label: "Confirm" }
-      : a.status === "confirmed"
-        ? { status: "completed", label: "Check out" }
-        : a.status === "cancelled"
-          ? { status: "booked", label: "Restore" }
-          : null;
-
-  return (
-    <div className="flex flex-col" style={cardGlow(t)}>
-      <Band
-        t={t}
-        actions={
-          <>
-            <BandAction
-              label="Edit appointment"
-              icon={SquarePen}
-              onClick={() => ctx.edit(a.id)}
-            />
-            {a.status !== "cancelled" ? (
-              <BandAction
-                label="Cancel appointment"
-                icon={Bin}
-                onClick={() => ctx.cancelAppointment(a.id)}
-              />
-            ) : null}
-            <BandAction label="Close" icon={X} onClick={ctx.close} />
-          </>
-        }
-      >
-        {service?.name ?? "Appointment"}
-      </Band>
-      <Row icon={CircleUser} label="Customer">
-        {customer ? (
-          <div className="flex items-center gap-2.5">
-            <Avatar initials={customer.initials} t={customer.tone} />
-            <div className="min-w-0">
-              <p className="truncate text-[14.5px] leading-5">
-                {customer.name}
-              </p>
-              {customer.phone ? (
-                <a
-                  href={`tel:${customer.phone.replace(/\s/g, "")}`}
-                  className={cn(
-                    "flex w-fit items-center gap-1 rounded-sm text-[12.5px] leading-4 text-foreground/50 hover:text-foreground",
-                    focusRing,
-                  )}
-                >
-                  <Phone className="size-3" aria-hidden />
-                  <bdi dir="ltr">{customer.phone}</bdi>
-                </a>
-              ) : null}
-            </div>
-          </div>
-        ) : null}
-      </Row>
-      <Row icon={Clock} className="pb-[11px]">
-        <p className="text-[14.5px] leading-5 font-semibold">
-          {fmt(a.start, { weekday: "long", month: "short", day: "numeric" })}
-        </p>
-        <p className="mt-2 flex items-center gap-2 text-[14px] leading-5 tabular-nums">
-          {clock(a.start)}
-          <ArrowRight
-            className="size-3.5 text-foreground/60 rtl:rotate-180"
-            aria-hidden
-          />
-          {clock(a.end)}
-          <span className="text-foreground/45">· {duration(minutes)}</span>
-        </p>
-      </Row>
-      <Row icon={Dumbbell} label="Service">
-        <p className="text-[14.5px] leading-5">
-          {service?.name}
-          {service ? (
-            <span className="ms-1.5 text-foreground/50 tabular-nums">
-              · {money(service.price)}
-            </span>
-          ) : null}
-        </p>
-        {who ? (
-          <p className="mt-2 flex items-center gap-2 text-[13px] leading-5 text-foreground/60">
-            <Avatar initials={who.initials} t={who.tone} size={20} />
-            with {who.name}
-          </p>
-        ) : null}
-      </Row>
-      {a.notes ? (
-        <Row icon={NotebookPen}>
-          <p className="text-[14px] leading-5 text-pretty text-foreground/80">
-            {a.notes}
-          </p>
-        </Row>
-      ) : null}
-      <div className="flex items-center gap-2 px-4 pt-1 pb-4">
-        <Select
-          value={a.status}
-          onValueChange={(v) => v && ctx.setStatus(a.id, v as Status)}
-        >
-          <SelectTrigger
-            aria-label="Status"
-            className={cn(inline, "ms-1 h-[38px] px-2.5 text-[14px]")}
-          >
-            <span
-              aria-hidden
-              className="size-2 shrink-0 rounded-full"
-              style={{ background: tone(status.tone) }}
-            />
-            {status.name}
-            <ChevronDown className="size-3.5 text-foreground/45" aria-hidden />
-          </SelectTrigger>
-          <SelectContent>
-            {STATUSES.map((s) => (
-              <SelectItem key={s.id} value={s.id}>
-                <span
-                  aria-hidden
-                  className="size-2 rounded-full"
-                  style={{ background: tone(s.tone) }}
-                />
-                {s.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        {next ? (
-          <button
-            type="button"
-            onClick={() => ctx.setStatus(a.id, next.status)}
-            className={cn(
-              next.status === "booked" ? secondary : primary,
-              "ms-auto",
-            )}
-            style={next.status === "booked" ? undefined : { background: TEAL }}
-          >
-            {next.label}
-          </button>
-        ) : null}
-      </div>
-    </div>
-  );
-}
-
-/* ---------------------------------- Form ---------------------------------- */
-
 const dateValue = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-const steps = Array.from({ length: 96 }, (_, i) => i * 15);
-/** "10:00AM", the tight form. */
-const label = (m: number) =>
-  clock(new Date(2000, 0, 1, 0, m % 1440)).replace(" ", "");
+const WALK_IN = "__walk-in";
+const first = (name?: string) => name?.split(" ")[0] ?? "";
 
-export function AppointmentForm({
-  appt: a,
-  ctx,
-}: {
-  appt: Appointment;
-  ctx: CardCtx;
-}) {
-  const isNew = ctx.draft === a.id;
-  const [customer, setCustomer] = useState(a.customer);
+export function AppointmentCard({ appt: a, isDraft, ctx }: { appt: Appointment; isDraft: boolean; ctx: CardCtx }) {
+  const { labels, fmt } = ctx;
+  const ids = useId();
+  // null = not chosen yet (a fresh draft); "" = a walk-in.
+  const [customer, setCustomer] = useState<string | null>(isDraft && !a.customer ? null : a.customer);
   const [service, setService] = useState(a.service);
   const [who, setWho] = useState(a.staff);
   const [day, setDay] = useState(dateValue(a.start));
   const [from, setFrom] = useState(minutesOf(a.start));
-  const [to, setTo] = useState(
-    sameDay(a.start, a.end) ? minutesOf(a.end) : 1440,
-  );
+  const [to, setTo] = useState(sameDay(a.start, a.end) ? minutesOf(a.end) : 1440);
   const [repeat, setRepeat] = useState(false);
   const [notes, setNotes] = useState(a.notes ?? "");
+  const [draftStatus, setDraftStatus] = useState(a.status);
+  const [saved, setSaved] = useState(false);
   const dateInput = useRef<HTMLInputElement>(null);
-  const t = ctx.staffById.get(who)?.tone ?? "blue";
-  const c = ctx.customerById.get(customer);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  // The fold only animates once mounted, so a popover that opens with the chips shown doesn't grow them in.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
+  const statusId = isDraft ? draftStatus : a.status;
+  const status = ctx.statusById.get(statusId) ?? ctx.statuses[0];
+  const c = customer ? ctx.customerById.get(customer) : undefined;
+  const s = ctx.serviceById.get(service);
+  const person = ctx.staffById.get(who);
 
   const [y, mo, d] = day.split("-").map(Number);
-  const start = day ? new Date(y, mo - 1, d, 0, from) : null;
-  const end = day ? new Date(y, mo - 1, d, 0, to) : null;
+  const base = new Date(y, mo - 1, d);
+  const start = at(base, from);
+  const end = at(base, to);
   // Warn when the staff member already has someone then; double-booking stays their call.
-  const clash =
-    start && end
-      ? ctx.appointments.find(
-          (x) =>
-            x.id !== a.id &&
-            x.id !== ctx.draft &&
-            x.staff === who &&
-            x.status !== "cancelled" &&
-            +x.start < +end &&
-            +x.end > +start,
-        )
-      : undefined;
-  const missing = !customer
-    ? "Choose a customer"
-    : !service
-      ? "Choose a service"
-      : null;
-  const valid = Boolean(!missing && who && start && end && to > from);
+  const clash = ctx.appointments.find(
+    (x) =>
+      x.id !== a.id &&
+      x.staff === who &&
+      statusKind(ctx.statusById.get(x.status)) !== "cancelled" &&
+      +x.start < +end &&
+      +x.end > +start,
+  );
+  const valid = customer !== null && Boolean(service && who) && to > from;
+  const trimmed = notes.trim();
+  const dirty =
+    isDraft ||
+    repeat ||
+    customer !== a.customer ||
+    service !== a.service ||
+    who !== a.staff ||
+    +start !== +a.start ||
+    +end !== +a.end ||
+    trimmed !== (a.notes ?? "");
+  const ready = dirty && valid;
+
+  const step = Math.max(5, ctx.slotMinutes);
+  const grid = Array.from({ length: Math.floor(1440 / step) }, (_, i) => i * step);
+  const starts = grid.includes(from) ? grid : [...grid, from].sort((p, q) => p - q);
+  const ends = [...new Set([...grid.filter((m) => m > from), to > from ? to : 1440, 1440])].sort((p, q) => p - q);
+  const time = (m: number) => fmt.clock(at(base, m));
 
   const pickService = (id: string) => {
     setService(id);
-    const s = ctx.serviceById.get(id);
+    const next = ctx.serviceById.get(id);
     // The service sets the length; the end can still be moved by hand afterwards.
-    if (s) setTo(Math.min(1440, from + s.minutes));
+    if (next) setTo(Math.min(1440, from + next.minutes));
   };
-  const close = isNew ? ctx.close : ctx.stopEditing;
+  const pickStatus = (id: string) => (isDraft ? setDraftStatus(id) : ctx.setStatus(a.id, id));
 
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        if (valid && start && end)
-          ctx.save(
-            a.id,
-            {
-              customer,
-              service,
-              staff: who,
-              start,
-              end,
-              notes: notes.trim() || undefined,
-            },
-            repeat ? 4 : 1,
-          );
+        if (!ready || saved) return;
+        ctx.save(
+          {
+            ...a,
+            customer: customer ?? "",
+            service,
+            staff: who,
+            start,
+            end,
+            notes: trimmed || undefined,
+            status: statusId,
+          },
+          repeat ? 4 : 1,
+        );
+        setRepeat(false);
+        setSaved(true);
+        clearTimeout(timer.current);
+        timer.current = setTimeout(() => setSaved(false), 1600);
       }}
-      className="flex flex-col"
-      style={cardGlow(t)}
+      className="flex w-full flex-col bg-card text-foreground"
     >
-      <Band
-        t={t}
-        actions={
-          <BandAction
-            label={isNew ? "Discard" : "Stop editing"}
-            icon={X}
-            onClick={close}
+      <Collapsible open={ctx.statusOpen} onOpenChange={ctx.setStatusOpen}>
+        <CollapsibleTrigger
+          className={cn(
+            "group/bar relative flex h-7 w-full cursor-pointer items-center justify-center gap-1.5 px-10 text-[12.5px] leading-4 font-semibold",
+            hue,
+            "outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+          )}
+          style={{ background: solid(status.tone), color: inkOn(status.tone) }}
+        >
+          <span className="truncate">{labels.statusTitle(status.label)}</span>
+          <ChevronUp
+            aria-hidden
+            className="size-3.5 shrink-0 transition-[rotate] duration-250 ease-[cubic-bezier(0.23,1,0.32,1)] group-data-closed/bar:rotate-180 motion-reduce:transition-none"
           />
-        }
-      >
-        <Select value={who} onValueChange={(v) => v && setWho(String(v))}>
-          <SelectTrigger
-            aria-label="Staff"
-            className={cn(
-              inline,
-              "mx-0 h-[22px] gap-1 px-1.5 py-0 text-[12.5px] font-semibold text-white hover:bg-white/20 aria-expanded:bg-white/20 dark:hover:bg-white/20",
-            )}
+        </CollapsibleTrigger>
+        <CollapsibleContent className={mounted ? fold : "overflow-hidden"}>
+          <RadioGroup
+            aria-label={labels.status}
+            value={statusId}
+            onValueChange={(v) => v && pickStatus(String(v))}
+            className="grid grid-cols-3 gap-2 border-b border-border/70 px-5 py-3.5"
           >
-            {isNew ? "New Appointment" : "Edit Appointment"}
-            <span className="font-normal text-white/80">
-              · {ctx.staffById.get(who)?.name.split(" ")[0]}
-            </span>
-            <ChevronDown className="size-3 text-white" aria-hidden />
-          </SelectTrigger>
-          <SelectContent>
-            {ctx.staff.map((s) => (
-              <SelectItem key={s.id} value={s.id}>
-                <span
-                  aria-hidden
-                  className="size-2 rounded-full"
-                  style={{ background: tone(s.tone) }}
-                />
-                {s.name}
-              </SelectItem>
+            {ctx.statuses.map((x) => (
+              <Radio
+                key={x.id}
+                value={x.id}
+                style={
+                  {
+                    "--c": tone(x.tone),
+                    "--t": tint(x.tone, 14),
+                  } as CSSProperties
+                }
+                className={cn(
+                  "group/chip flex h-7 w-full min-w-0 cursor-pointer items-center gap-1.5 rounded-lg px-2 text-start text-[13px] leading-4 font-medium whitespace-nowrap ring-1 ring-border/70 transition-[background-color,box-shadow,color,scale] duration-150 ease-out hover:bg-foreground/[0.04] active:scale-[0.97] data-checked:bg-(--t) data-checked:ring-2 data-checked:ring-(--c) motion-reduce:transition-[background-color,box-shadow,color]",
+                  focusRing,
+                )}
+              >
+                <span aria-hidden className="grid place-items-center *:col-start-1 *:row-start-1">
+                  <span className="size-2.5 rounded-[3px] bg-(--c) transition-[opacity,scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-data-checked/chip:scale-50 group-data-checked/chip:opacity-0 motion-reduce:transition-opacity" />
+                  <CircleCheck className="size-3.5 scale-50 text-(--c) opacity-0 transition-[opacity,scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-data-checked/chip:scale-100 group-data-checked/chip:opacity-100 motion-reduce:transition-opacity" />
+                </span>
+                <span className="truncate">{x.label}</span>
+              </Radio>
             ))}
-          </SelectContent>
-        </Select>
-      </Band>
-      <Row icon={CircleUser} label="Customer" className="pt-[17px] pb-3">
+          </RadioGroup>
+        </CollapsibleContent>
+      </Collapsible>
+
+      <Row icon={CircleUser} label={labels.customer}>
         <Select
-          value={customer || undefined}
-          onValueChange={(v) => v && setCustomer(String(v))}
+          value={customer === null ? undefined : customer || WALK_IN}
+          onValueChange={(v) => v != null && setCustomer(v === WALK_IN ? "" : String(v))}
         >
           <SelectTrigger
-            aria-label="Customer"
-            autoFocus={isNew && !customer}
-            className={cn(inline, "gap-2.5 py-0 text-[14.5px]")}
+            aria-label={labels.customer}
+            autoFocus={isDraft && customer === null}
+            // The Scheduler's popover reads this as its initial focus for a new draft.
+            data-initial={isDraft && customer === null ? "" : undefined}
+            className={cn(inline, "gap-2 py-0.5 text-sm leading-5")}
           >
             {c ? (
-              <Avatar initials={c.initials} t={c.tone} className="grid!" />
+              <Avatar name={c.name} initials={c.initials} tone={c.tone} id={c.id} size={24} />
             ) : (
-              <span
-                aria-hidden
-                className="size-7 rounded-full border border-dashed border-foreground/25"
-              />
+              <span aria-hidden className="size-6 rounded-full border border-dashed border-foreground/30" />
             )}
-            <span className={c ? "" : "text-foreground/45"}>
-              {c?.name ?? "Choose a customer"}
+            <span className={cn("truncate", customer === null && "text-muted-foreground")}>
+              {c?.name ?? (customer === "" ? labels.walkIn : labels.chooseCustomer)}
             </span>
-            <ChevronDown className="size-3.5 text-foreground/45" aria-hidden />
+            {chevron}
           </SelectTrigger>
-          <SelectContent className="max-h-72">
+          <SelectContent className={cn(popup, "max-h-72")}>
+            <SelectItem value={WALK_IN}>
+              <span aria-hidden className="size-5 rounded-full border border-dashed border-foreground/30" />
+              {labels.walkIn}
+            </SelectItem>
             {ctx.customers.map((x) => (
               <SelectItem key={x.id} value={x.id}>
-                <Avatar initials={x.initials} t={x.tone} size={20} />
+                <Avatar name={x.name} initials={x.initials} tone={x.tone} id={x.id} size={20} />
                 {x.name}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
+        {c?.phone || c?.email ? (
+          <p className="mt-1 flex min-w-0 items-center gap-1.5 text-[12.5px] leading-4 text-muted-foreground">
+            {c.phone ? (
+              <a
+                href={`tel:${c.phone.replace(/\s/g, "")}`}
+                className={cn("shrink-0 rounded-sm transition-colors duration-150 hover:text-foreground", focusRing)}
+              >
+                <bdi dir="ltr">{c.phone}</bdi>
+              </a>
+            ) : null}
+            {c.phone && c.email ? <span aria-hidden>·</span> : null}
+            {c.email ? <span className="truncate">{c.email}</span> : null}
+          </p>
+        ) : null}
       </Row>
-      <Row icon={Clock} className="pb-[11px]">
-        <div className="flex items-center gap-2">
-          {/* The day reads as a heading; the native picker does the choosing. */}
-          <span className="relative -ms-1.5">
-            <button
-              type="button"
-              onClick={() => dateInput.current?.showPicker?.()}
-              className={cn(
-                "cursor-pointer rounded-[7px] px-1.5 py-0.5 text-[14.5px] leading-5 font-semibold hover:bg-foreground/[0.05]",
-                focusRing,
-              )}
-            >
-              {start
-                ? fmt(start, {
-                    weekday: "long",
-                    month: "short",
-                    day: "numeric",
-                  })
-                : "Pick a day"}
-            </button>
-            <input
-              ref={dateInput}
-              type="date"
-              tabIndex={-1}
-              aria-label="Day"
-              value={day}
-              onChange={(e) => e.target.value && setDay(e.target.value)}
-              className="pointer-events-none absolute inset-0 opacity-0"
-            />
-          </span>
-          <label className="ms-auto flex cursor-pointer items-center gap-2.5 text-[14.5px] leading-5">
-            <Checkbox
-              checked={repeat}
-              onCheckedChange={(v) => setRepeat(Boolean(v))}
-              className="size-[17px] rounded-[5px]"
-            />
-            Repeat
-          </label>
-        </div>
-        <div className="mt-1 flex items-center gap-1">
+
+      <Row icon={Clock}>
+        <div className="flex items-center gap-1">
           <Select
             value={String(from)}
             onValueChange={(v) => {
@@ -580,117 +332,182 @@ export function AppointmentForm({
               setFrom(next);
             }}
           >
-            <SelectTrigger
-              aria-label="Starts"
-              className={cn(inline, "text-[14px] tabular-nums")}
-            >
-              {label(from)}
+            <SelectTrigger aria-label={labels.starts} className={cn(inline, "gap-1 text-sm tabular-nums")}>
+              <bdi>{time(from)}</bdi>
+              {chevron}
             </SelectTrigger>
-            <SelectContent className="max-h-64">
-              {steps.map((m) => (
-                <SelectItem key={m} value={String(m)}>
-                  {label(m)}
+            <SelectContent className={cn(popup, "max-h-64")}>
+              {starts.map((m) => (
+                <SelectItem key={m} value={String(m)} className="tabular-nums">
+                  <bdi>{time(m)}</bdi>
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
-          <ArrowRight
-            className="size-3.5 shrink-0 text-foreground/70 rtl:rotate-180"
-            aria-hidden
-          />
-          <Select
-            value={String(to)}
-            onValueChange={(v) => v != null && setTo(Number(v))}
+          <ArrowRight className="mx-0.5 size-3.5 shrink-0 text-muted-foreground rtl:-scale-x-100" aria-hidden />
+          <Select value={String(to)} onValueChange={(v) => v != null && setTo(Number(v))}>
+            <SelectTrigger aria-label={labels.ends} className={cn(inline, "ms-0 gap-1 text-sm tabular-nums")}>
+              <bdi>{time(to)}</bdi>
+              {chevron}
+            </SelectTrigger>
+            <SelectContent className={cn(popup, "max-h-64")}>
+              {ends.map((m) => (
+                <SelectItem key={m} value={String(m)} className="tabular-nums">
+                  <bdi>{time(m)}</bdi>
+                  <span className="ms-auto ps-3 text-muted-foreground">{fmt.duration(m - from)}</span>
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <label className="ms-auto flex shrink-0 cursor-pointer items-center gap-2 text-sm leading-5">
+            <Checkbox checked={repeat} onCheckedChange={(v) => setRepeat(Boolean(v))} />
+            {labels.repeat}
+          </label>
+        </div>
+        {/* The day reads as a heading; the native picker does the choosing. */}
+        <span className="relative mt-0.5 block w-fit">
+          <button
+            type="button"
+            onClick={() => {
+              const el = dateInput.current;
+              if (!el) return;
+              try {
+                el.showPicker();
+              } catch {
+                el.focus();
+              }
+            }}
+            className={cn(inline, "flex items-center gap-1 text-sm leading-5 font-medium [&>svg:last-child]:block")}
           >
-            <SelectTrigger
-              aria-label="Ends"
-              className={cn(inline, "ms-0 text-[14px] tabular-nums")}
+            {fmt.date(base, { weekday: "long", day: "numeric" })}
+            {chevron}
+          </button>
+          <input
+            ref={dateInput}
+            type="date"
+            tabIndex={-1}
+            aria-hidden
+            value={day}
+            onChange={(e) => e.target.value && setDay(e.target.value)}
+            className="pointer-events-none absolute inset-0 opacity-0"
+          />
+        </span>
+        {/* The live region exists before its text lands, so the warning is announced. */}
+        <div role="status">
+          {clash ? (
+            <p
+              className="mt-2 rounded-lg px-2.5 py-1.5 text-[12.5px] leading-4 text-foreground"
+              style={{ background: tint("orange", 20) }}
             >
-              {label(to)}
-            </SelectTrigger>
-            <SelectContent className="max-h-64">
-              {[...steps.filter((m) => m > from), 1440].map((m) => (
-                <SelectItem key={m} value={String(m)}>
-                  {label(m)}
-                  <span className="ms-auto ps-3 text-foreground/45">
-                    {duration(m - from)}
-                  </span>
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          {repeat && start ? (
-            <span className="ms-auto text-[12.5px] text-foreground/50">
-              Every {fmt(start, { weekday: "short" })} · 4×
-            </span>
+              {labels.clash(
+                first(person?.name),
+                clash.customer ? first(ctx.customerById.get(clash.customer)?.name) : labels.walkIn,
+                fmt.range(clash.start, clash.end),
+              )}
+            </p>
           ) : null}
         </div>
-        {clash ? (
-          <p
-            role="status"
-            className="mt-2 rounded-[7px] px-2.5 py-1.5 text-[12.5px] text-foreground/80"
-            style={{ background: tint("orange", 20) }}
-          >
-            {ctx.staffById.get(who)?.name.split(" ")[0]} already has{" "}
-            {ctx.customerById.get(clash.customer)?.name.split(" ")[0] ??
-              "someone"}{" "}
-            at {range(clash.start, clash.end, true)}.
-          </p>
-        ) : null}
       </Row>
-      <Row icon={Dumbbell} label="Service" className="pb-3">
-        <Select
-          value={service || undefined}
-          onValueChange={(v) => v && pickService(String(v))}
-        >
-          <SelectTrigger
-            aria-label="Service"
-            className={cn(inline, "py-0.5 text-[14.5px]")}
-          >
-            <span className={service ? "" : "text-foreground/45"}>
-              {ctx.serviceById.get(service)?.name ?? "Choose a service"}
-            </span>
-            <ChevronDown className="size-3.5 text-foreground/45" aria-hidden />
+
+      <Row icon={Dumbbell} label={labels.service}>
+        <Select value={service || undefined} onValueChange={(v) => v && pickService(String(v))}>
+          <SelectTrigger aria-label={labels.service} className={cn(inline, "gap-1 py-0.5 text-sm leading-5")}>
+            <span className={cn("truncate", !s && "text-muted-foreground")}>{s?.name ?? labels.chooseService}</span>
+            {chevron}
           </SelectTrigger>
-          <SelectContent>
-            {ctx.services.map((s) => (
-              <SelectItem key={s.id} value={s.id}>
-                {s.name}
-                <span className="ms-auto ps-4 text-foreground/45 tabular-nums">
-                  {duration(s.minutes)} · {money(s.price)}
+          <SelectContent className={popup}>
+            {ctx.services.map((x) => (
+              <SelectItem key={x.id} value={x.id}>
+                {x.name}
+                <span className="ms-auto ps-4 text-muted-foreground tabular-nums">
+                  {fmt.duration(x.minutes)}
+                  {x.price != null ? ` · ${fmt.money(x.price)}` : ""}
                 </span>
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
+        <div className="mt-1 flex items-center gap-1 text-[13px] leading-5 text-muted-foreground">
+          <span id={`${ids}-with`}>{labels.with}</span>
+          <Select value={who} onValueChange={(v) => v && setWho(String(v))}>
+            <SelectTrigger
+              aria-labelledby={`${ids}-with ${ids}-who`}
+              className={cn(inline, "ms-0 gap-1.5 py-0.5 text-[13px] text-foreground")}
+            >
+              {person ? (
+                <Avatar name={person.name} initials={person.initials} tone={person.tone} id={person.id} size={20} />
+              ) : null}
+              <span id={`${ids}-who`}>{first(person?.name)}</span>
+              {chevron}
+            </SelectTrigger>
+            <SelectContent className={popup}>
+              {ctx.staff.map((x) => (
+                <SelectItem key={x.id} value={x.id}>
+                  <Avatar name={x.name} initials={x.initials} tone={x.tone} id={x.id} size={20} />
+                  {x.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
       </Row>
-      <Row icon={NotebookPen} className="border-b-0 pb-3">
+
+      <Row icon={NotebookPen} className="border-b-0">
         <textarea
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
-          placeholder="Add a note for the session"
-          aria-label="Notes"
+          placeholder={labels.notes}
+          aria-label={labels.notes}
+          dir="auto"
           rows={3}
-          className="-mt-px h-[66px] w-full resize-none bg-transparent text-[14.5px] leading-5 outline-none placeholder:text-foreground/40"
+          className="-mt-px h-[66px] w-full resize-none bg-transparent text-sm leading-5 text-pretty outline-none placeholder:text-muted-foreground"
         />
       </Row>
-      <div className="flex items-center justify-end gap-2.5 border-t border-border/60 px-[14px] pt-[15px] pb-[14px]">
-        {missing ? (
-          <span className="me-auto ps-1.5 text-[12.5px] text-foreground/45">
-            {missing}
-          </span>
-        ) : null}
-        <button type="button" onClick={close} className={secondary}>
-          Cancel
-        </button>
+
+      <div className="flex items-center justify-end gap-2 border-t border-border/70 px-4 py-3.5">
         <button
           type="submit"
-          disabled={!valid}
-          className={primary}
-          style={{ background: TEAL }}
+          // aria-disabled, not disabled: a disabled button drops focus to the page the moment Save lands.
+          aria-disabled={saved || !ready}
+          className={cn(
+            "grid h-9 cursor-pointer place-items-center rounded-lg bg-(--ap-accent) px-3.5 text-sm font-medium whitespace-nowrap text-(--ap-accent-ink) shadow-xs *:col-start-1 *:row-start-1 aria-disabled:cursor-default aria-disabled:active:scale-100",
+            !saved && "aria-disabled:opacity-45",
+            press,
+            focusRing,
+          )}
         >
-          Save appointment
+          <span aria-hidden={saved} className={cn("transition-opacity duration-150 ease-out", saved && "opacity-0")}>
+            {labels.save}
+          </span>
+          <span
+            aria-hidden={!saved}
+            className={cn("flex items-center gap-1.5 transition-opacity duration-150 ease-out", !saved && "opacity-0")}
+          >
+            <Check
+              aria-hidden
+              className={cn(
+                "size-4 transition-[opacity,scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-opacity",
+                saved ? "scale-100" : "scale-50 opacity-0",
+              )}
+            />
+            {labels.saved}
+          </span>
         </button>
+        <button
+          type="button"
+          onClick={ctx.close}
+          aria-label={isDraft ? labels.discard : labels.close}
+          className={cn(
+            "grid size-9 shrink-0 cursor-pointer place-items-center rounded-lg border border-border/70 bg-card text-muted-foreground shadow-xs hover:bg-muted/60 hover:text-foreground",
+            pressSmall,
+            focusRing,
+          )}
+        >
+          <X className="size-4" aria-hidden />
+        </button>
+        <p role="status" className="sr-only">
+          {saved ? labels.savedToast : ""}
+        </p>
       </div>
     </form>
   );

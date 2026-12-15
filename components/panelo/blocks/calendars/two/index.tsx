@@ -1,79 +1,41 @@
 "use client";
 
-import type { ReactNode } from "react";
-
-import { cn } from "@/components/panelo/lib/utils";
-
-import { Scheduler } from "./scheduler";
+import { AppointmentsPage } from "./app";
 
 /* -------------------------------------------------------------------------- */
-/*  calendars/two preview: the studio's week and the staff view (a column per  */
-/*  person). Each is live.                                                    */
+/*  calendars/two preview: the appointment calendar in its app shell, a       */
+/*  workspace sidebar beside the Scheduler with its docked waitlist. Live.    */
 /* -------------------------------------------------------------------------- */
 
+export { AppointmentsPage } from "./app";
+export type { AppointmentsPageProps } from "./app";
+export { FOOTER, LOCATIONS, NAV, Sidebar } from "./sidebar";
+export type { Location, NavItem, NavSection } from "./sidebar";
 export { Scheduler } from "./scheduler";
-export type { SchedulerProps, View } from "./scheduler";
-export {
-  customers,
-  mondayOf,
-  sampleAppointments,
-  sampleHistory,
-  sampleWaitlist,
-  services,
-  staff,
-  STATUSES,
-} from "./data";
+export type { SchedulerProps } from "./scheduler";
+export { AppointmentCard, Avatar } from "./appointment-card";
+export type { CardCtx } from "./appointment-card";
+export { tabOf, WaitlistPanel } from "./waitlist";
+export type { WaitlistTab } from "./waitlist";
+export { customers, mondayOf, sampleAppointments, sampleHistory, sampleWaitlist, services, staff, STATUSES } from "./data";
 export type {
   Appointment,
+  ColorBy,
   Customer,
   HistoryEntry,
+  Icon,
   Service,
   Staff,
-  Status,
+  StatId,
+  StatusDef,
+  StatusKind,
   Tone,
+  View,
   WaitlistEntry,
 } from "./data";
+export { defaultLabels, formatter } from "./lib";
+export type { Format, SchedulerLabels } from "./lib";
 
-function State({
-  label,
-  children,
-  className,
-}: {
-  label: string;
-  children: ReactNode;
-  className?: string;
-}) {
-  return (
-    <figure className={cn("flex w-full flex-col gap-3", className)}>
-      <figcaption className="ps-1 text-[12.5px] leading-4 font-medium text-muted-foreground">
-        {label}
-      </figcaption>
-      {children}
-    </figure>
-  );
-}
-
-const frame = "overflow-hidden rounded-[18px] bg-card ring-1 ring-border/70";
-
-export default function SchedulerSheet() {
-  return (
-    <div className="flex min-h-svh flex-col items-center gap-12 bg-muted/40 px-4 py-6 font-sans text-foreground sm:px-6">
-      <State
-        label="Week: click a free slot to book, or a booking to confirm, edit or cancel it"
-        className="max-w-[1300px]"
-      >
-        <div className={cn(frame, "h-[1054px]")}>
-          <Scheduler shortcuts />
-        </div>
-      </State>
-      <State
-        label="Staff: a column per person for the day"
-        className="max-w-[1300px]"
-      >
-        <div className={cn(frame, "h-[760px]")}>
-          <Scheduler defaultView="staff" />
-        </div>
-      </State>
-    </div>
-  );
+export default function AppointmentsPreview() {
+  return <AppointmentsPage shortcuts />;
 }
