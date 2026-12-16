@@ -162,6 +162,7 @@ export const COMPONENT_SECTIONS: Section[] = [
     entries: [
       pro("App Sidebar", "sidebars-1", "Icon rail and panel in five layouts: rail with panel, panel alone, rail with icons, rail alone and icons alone, with a command menu, collapsible sections and projects."),
       pro("Sidebar Collection", "sidebars-2", "Five product sidebars from one kit: workspace, enterprise, chat, HR and assistant. Folding trees and sections, section search, inline create, chat filters, command search, trial and upgrade cards."),
+      pro("Desktop App Sidebar", "sidebars-5", "A desktop app's sidebar in three states: a raised workspace switcher whose frosted menu you reorder by drag or Alt+arrows and switch with ⌘1–⌘9, pages, folding pipelines and roles that scroll under soft edges, unread rows with a dot until opened, an empty state for the first role and a + on the header after it (or press N) that names it in place, a create-workspace dialog and a pinned foot. Every list a prop, Keyline icons."),
       free("Resource Sidebar", "sidebars-3", "Icon rail beside a resource panel: pages with a More flyout, a scrolling list of emoji collections and a pinned import action. Four layouts, every list a prop, Keyline icons."),
       free("Workspace Sidebar", "sidebars-4", "Workspace sidebar with a switcher, a search that filters every item (press / to focus), folding navigation, a tree of spaces with inline create, and an upgrade card. Every list a prop, Keyline icons."),
     ],
