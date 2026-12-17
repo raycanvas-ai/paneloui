@@ -523,7 +523,8 @@ function KpiCard({
           <span className="sr-only">{p.name}</span>
         </span>
       </div>
-      <div className="flex h-[49px] items-center gap-2 ps-[7px] pe-0.5 pt-[11px]">
+      {/* ps-[9px] = the inner card's 1px border + 8px padding, so this line shares its text edge. */}
+      <div className="flex h-[49px] items-center gap-2 ps-[9px] pe-0.5 pt-[11px]">
         <p className="min-w-0 flex-1 truncate text-[15px] leading-5 text-muted-foreground">
           <span className="font-semibold text-foreground tabular-nums">
             {count(change, true)}

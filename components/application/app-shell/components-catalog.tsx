@@ -6,10 +6,10 @@ import { RiCheckLine, RiFileCopyLine } from "@remixicon/react";
 import { SegmentedControl, SegmentedControlItem } from "@ui-sdk/react/segmented-control";
 
 import { useEdition } from "@/components/application/docs/code";
-import { ALL_ENTRIES, COMPONENT_SECTIONS, installCommand, sectionOf, type Entry } from "@/components/application/docs/components-index";
+import { ALL_ENTRIES, COMPONENT_SECTIONS, installCommand, type Entry } from "@/components/application/docs/components-index";
 import { LookPlayer } from "@/components/application/docs/look-player";
 import { PANELO_PREVIEWS } from "@/components/application/docs/panelo-catalog";
-import { Chip, ProTag, SiteTabPanel, SiteTabs } from "@/components/application/site/site-ui";
+import { ProTag, SiteTabPanel, SiteTabs } from "@/components/application/site/site-ui";
 import { track } from "@/lib/analytics";
 import { cx } from "@/utils/cx";
 
@@ -154,10 +154,7 @@ export function PreviewCard({ entry }: { entry: Entry }) {
         {options.fade && (
           <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-11 bg-linear-to-b from-transparent to-site-preview" />
         )}
-        {/* On a phone the chip would cover most of the miniature, and the section heading already says it. */}
-        <div className="pointer-events-none absolute inset-x-2.5 top-2.5 z-20 hidden items-start justify-between gap-2 sm:flex">
-          <Chip>{sectionOf(entry.href)?.title}</Chip>
-        </div>
+        {/* No category chip on the preview: it covered each miniature's title, and the section heading already says it. */}
       </div>
       <div className="flex items-center gap-3 py-2.5 ps-[11.5px] pe-1">
         <div className="min-w-0 flex-1">

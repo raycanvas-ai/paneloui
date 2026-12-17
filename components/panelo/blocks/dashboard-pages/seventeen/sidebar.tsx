@@ -364,7 +364,7 @@ export function Sidebar({ workspace, onWorkspace, onFold, foldRef, onClose, clas
             </div>
 
             <div className="relative mx-2 mb-2 shrink-0">
-                <Search aria-hidden className="pointer-events-none absolute start-2.5 top-2 size-4 text-muted-foreground" />
+                <Search aria-hidden className="pointer-events-none absolute start-2 top-2 size-4 text-muted-foreground" />
                 <input
                     ref={input}
                     type="search"
@@ -379,7 +379,7 @@ export function Sidebar({ workspace, onWorkspace, onFold, foldRef, onClose, clas
                     aria-label="Search the sidebar"
                     autoComplete="off"
                     spellCheck={false}
-                    className={cn('h-8 w-full rounded-lg bg-card ps-8 pe-11 text-[13.5px] text-foreground transition-[box-shadow] duration-150 outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/60 [&::-webkit-search-cancel-button]:appearance-none', raised)}
+                    className={cn('h-8 w-full rounded-lg bg-card ps-8.5 pe-11 text-[13.5px] text-foreground transition-[box-shadow] duration-150 outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/60 [&::-webkit-search-cancel-button]:appearance-none', raised)}
                 />
                 {query ? (
                     <button type="button" aria-label="Clear search" onClick={() => (setQuery(''), input.current?.focus())} className={cn(iconButton, 'absolute end-1 top-1 size-6 rounded-md [&_svg]:size-3.5')}>

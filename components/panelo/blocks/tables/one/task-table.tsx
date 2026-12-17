@@ -631,7 +631,7 @@ function Panel({
     return (
         <section aria-label={title} className="overflow-hidden rounded-[14px] border border-border/70 bg-card">
             {/* Header */}
-            <div className="flex h-[46px] items-center gap-3 border-b border-border/60 ps-7 pe-3 pt-1">
+            <div className="flex h-[46px] items-center gap-3 border-b border-border/60 ps-7 pe-[7px] pt-1">
                 {mark}
                 <h2 className="truncate text-[14px] leading-5 font-semibold">{title}</h2>
                 {visibility === 'public' ? <Globe className="size-[15px] shrink-0 text-foreground/55" aria-label="Public" /> : visibility === 'private' ? <Lock className="size-[15px] shrink-0 text-foreground/55" aria-label="Private" /> : null}
@@ -728,7 +728,7 @@ function GroupBlock({ group, collapsed, onToggle, ctx }: { group: Group; collaps
 
     return (
         <div className="border-b border-border/60 last:border-b-0">
-            <div className="flex h-12 items-center gap-3 ps-7 pe-3">
+            <div className="flex h-12 items-center gap-3 ps-7 pe-[7px]">
                 {group.icon}
                 <h3 className="truncate text-[12.5px] leading-4 font-medium tracking-[0.02em] text-foreground/65 uppercase">{group.name}</h3>
                 <Badge>{group.rows.length}</Badge>

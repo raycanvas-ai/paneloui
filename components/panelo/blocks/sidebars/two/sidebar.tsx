@@ -23,8 +23,8 @@ const row = cn(
 const current = 'bg-foreground/[0.055] text-foreground hover:bg-foreground/[0.055]'
 const glyph = 'size-4 shrink-0 text-foreground/70'
 const iconButton = cn('grid size-6 place-items-center rounded-md text-muted-foreground transition-[background-color,color,scale] duration-150 ease-out hover:bg-foreground/[0.05] hover:text-foreground active:scale-90 motion-reduce:transition-none', focusRing)
-/** Each level of a tree steps in by this much. */
-const STEP = 20
+/** Each level of a tree steps in by one column: the 16px icon plus the row's 10px gap, so a child's icon starts where its parent's label does. */
+const STEP = 26
 
 /** Height that eases open and shut (grid rows 0fr → 1fr); folded rows are inert so focus skips them. */
 function Fold({ open, children }: { open: boolean; children: React.ReactNode }) {
@@ -109,10 +109,10 @@ function Tree<T extends NavItem | SpaceItem>({ items, depth = 0, active, folded,
     )
 }
 
-/** The workspace mark: a soft two-tone tile with a solid triangle, as in most product logos at this size. */
+/** The workspace mark: a flat tinted tile with a solid triangle, as in most product logos at this size. */
 function Mark({ workspace, className }: { workspace: Workspace; className?: string }) {
     return (
-        <span aria-hidden="true" className={cn('grid size-7 shrink-0 place-items-center rounded-lg bg-linear-to-br ring-1 ring-foreground/[0.06] ring-inset', workspace.tone, className)}>
+        <span aria-hidden="true" className={cn('grid size-7 shrink-0 place-items-center rounded-lg ring-1 ring-foreground/[0.06] ring-inset', workspace.tone, className)}>
             <svg viewBox="0 0 12 12" className="size-3 text-foreground">
                 <path d="M6 1.75 10.5 10H1.5Z" fill="currentColor" strokeLinejoin="round" stroke="currentColor" strokeWidth="1" />
             </svg>
@@ -286,7 +286,7 @@ export function WorkspaceSidebar({
                         <BareButton
                             onClick={onUpgrade}
                             className={cn(
-                                'mt-3 inline-flex h-8 items-center rounded-lg bg-linear-to-r from-tone-violet-solid to-tone-orange-solid px-3.5 text-[13.5px] font-medium text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.2)] transition-[filter,scale] duration-150 ease-out hover:brightness-105 active:scale-[0.97] motion-reduce:transition-none',
+                                'mt-3 inline-flex h-8 items-center rounded-lg bg-tone-violet-solid px-3.5 text-[13.5px] font-medium text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.2)] transition-[filter,scale] duration-150 ease-out hover:brightness-105 active:scale-[0.97] motion-reduce:transition-none',
                                 focusRing,
                             )}>
                             Upgrade

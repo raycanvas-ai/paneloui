@@ -27,9 +27,9 @@ export interface Workspace {
 }
 
 export const WORKSPACES: Workspace[] = [
-    { id: 'halcyon', name: 'Halcyon', tone: 'from-tone-violet-bg to-tone-blue-bg' },
-    { id: 'fieldnotes', name: 'Fieldnotes', tone: 'from-tone-green-bg to-tone-cyan-bg' },
-    { id: 'kestrel', name: 'Kestrel', tone: 'from-tone-orange-bg to-tone-yellow-bg' },
+    { id: 'halcyon', name: 'Halcyon', tone: 'bg-tone-violet-bg' },
+    { id: 'fieldnotes', name: 'Fieldnotes', tone: 'bg-tone-green-bg' },
+    { id: 'kestrel', name: 'Kestrel', tone: 'bg-tone-orange-bg' },
 ]
 
 export const NAV: NavItem[] = [

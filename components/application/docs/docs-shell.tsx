@@ -102,12 +102,12 @@ function DocsSidebar({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <div className="flex h-full flex-col">
       <div className="flex h-9 items-center justify-between px-2">
-        <Link href="/" onClick={onNavigate} className="flex items-center gap-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring">
+        <Link href="/" onClick={onNavigate} className="flex items-center gap-1.5 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring">
           <Logo size={18} />
           <span className="text-site-button text-site-ink">Panelo UI</span>
         </Link>
       </div>
-      <label className="mx-0.5 mt-2.5 flex h-8 items-center gap-2 rounded-lg bg-site-surface ps-[11px] pe-2 text-site-faint shadow-site-field focus-within:ring-2 focus-within:ring-border-focus-ring">
+      <label className="mt-2.5 flex h-8 items-center gap-2 rounded-lg bg-site-surface ps-2 pe-2 text-site-faint shadow-site-field focus-within:ring-2 focus-within:ring-border-focus-ring">
         <RiSearchLine className="size-4 shrink-0" aria-hidden />
         <input
           ref={inputRef}
@@ -149,7 +149,7 @@ function DocsSidebar({ onNavigate }: { onNavigate?: () => void }) {
             return (
               // Remounting on a query reopens every group a search lands in.
               <details key={`${group.id}:${q}`} open className="group/sec">
-                <summary className="flex h-[29px] cursor-pointer list-none items-center gap-2 rounded-lg px-1.5 text-site-body-medium text-site-ink outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring [&::-webkit-details-marker]:hidden">
+                <summary className="flex h-[29px] cursor-pointer list-none items-center gap-2 rounded-lg px-2 text-site-body-medium text-site-ink outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring [&::-webkit-details-marker]:hidden">
                   <GroupIcon className="size-4 shrink-0 text-site-muted" aria-hidden />
                   {group.title}
                   <span className="text-site-count text-site-faint">{group.shown.length}</span>
@@ -164,7 +164,7 @@ function DocsSidebar({ onNavigate }: { onNavigate?: () => void }) {
                           href={entry.href}
                           onClick={onNavigate}
                           aria-current={current ? "page" : undefined}
-                          className={cx(row(current), "ps-[31.5px] pe-3")}
+                          className={cx(row(current), "ps-8 pe-3")}
                         >
                           <span className="truncate">{entry.name}</span>
                         </Link>
