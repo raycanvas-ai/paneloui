@@ -110,7 +110,7 @@ export function portfolio(
       range === "1D"
         ? mid.toLocaleTimeString("en-US", { hour: "numeric" })
         : range === "7D"
-          ? mid.toLocaleDateString("en-US", { weekday: "long" })
+          ? mid.toLocaleDateString("en-US", { weekday: "short" }) // "Thu": "Thursday" truncated to "Thur…" in narrow columns
           : mid.toLocaleDateString("en-US", { month: "short", day: "numeric" });
     const long =
       range === "1D"

@@ -51,33 +51,20 @@ export function ComponentDetail({ entry }: { entry: Entry }) {
     <div className="mx-auto flex w-full max-w-[894px] flex-col pt-5 pb-10 sm:pt-7">
       <nav aria-label="Breadcrumb">
         <ol className="flex flex-wrap items-center gap-1.5 text-site-body text-site-muted">
-          <li>
+          {/* Each separator ends the item before it, so a wrapped line starts with a name, never a chevron. */}
+          <li className="flex items-center gap-1.5">
             <Link href="/components" className="hover:text-site-ink">
               Components
             </Link>
+            <RiArrowRightSFill className="size-3.5 text-site-faint" aria-hidden />
           </li>
-          {
-            <li className="flex items-center gap-1.5">
-              <RiArrowRightSFill
-                className="size-3.5 text-site-faint"
-                aria-hidden
-              />
-              <Link
-                href={`/components#${section.id}`}
-                className="hover:text-site-ink"
-              >
-                {section.title}
-              </Link>
-            </li>
-          }
-          <li
-            aria-current="page"
-            className="flex items-center gap-1.5 text-site-ink"
-          >
-            <RiArrowRightSFill
-              className="size-3.5 text-site-faint"
-              aria-hidden
-            />
+          <li className="flex items-center gap-1.5">
+            <Link href={`/components#${section.id}`} className="hover:text-site-ink">
+              {section.title}
+            </Link>
+            <RiArrowRightSFill className="size-3.5 text-site-faint" aria-hidden />
+          </li>
+          <li aria-current="page" className="text-site-ink">
             {entry.name}
           </li>
         </ol>

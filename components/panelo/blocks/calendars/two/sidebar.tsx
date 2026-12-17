@@ -396,7 +396,7 @@ export function Sidebar({
       </div>
 
       <div className="relative mx-2 mb-1 shrink-0">
-        <Search aria-hidden className="pointer-events-none absolute start-2.5 top-2.5 size-4 text-muted-foreground" />
+        <Search aria-hidden className="pointer-events-none absolute start-2 top-2.5 size-4 text-muted-foreground" />
         <input
           ref={input}
           type="search"
@@ -411,7 +411,7 @@ export function Sidebar({
           aria-label={L.searchSidebar}
           autoComplete="off"
           spellCheck={false}
-          className="h-9 w-full rounded-lg bg-foreground/[0.045] ps-8 pe-11 text-[13.5px] text-foreground transition-[background-color,box-shadow] duration-150 outline-none placeholder:text-muted-foreground hover:bg-foreground/[0.06] focus-visible:bg-card focus-visible:ring-2 focus-visible:ring-ring/60 [&::-webkit-search-cancel-button]:appearance-none"
+          className="h-9 w-full rounded-lg bg-foreground/[0.045] ps-8.5 pe-11 text-[13.5px] text-foreground transition-[background-color,box-shadow] duration-150 outline-none placeholder:text-muted-foreground hover:bg-foreground/[0.06] focus-visible:bg-card focus-visible:ring-2 focus-visible:ring-ring/60 [&::-webkit-search-cancel-button]:appearance-none"
         />
         {query ? (
           <button
@@ -480,7 +480,7 @@ export function Sidebar({
       </div>
 
       {footer.length ? (
-        <div className="grid shrink-0 grid-cols-2 gap-2 border-t border-border/70 p-2.5">
+        <div className="grid shrink-0 grid-cols-2 gap-2 border-t border-border/70 p-2">
           {footer.map((item) =>
             item.id === "invite" ? (
               <Invite key={item.id} item={item} location={location} labels={L} />

@@ -52,7 +52,7 @@ export function PriorityIcon({ priority, className }: { priority: Priority; clas
 
 /** A glossy two-tone sphere standing in for a profile photo. Pass a person to label it. */
 export function Orb({ person, size = 18, className, style }: { person: Person; size?: number; className?: string; style?: CSSProperties }) {
-    const [a, b] = person.tones
+    const [a] = person.tones
     return (
         <span
             role="img"
@@ -62,7 +62,8 @@ export function Orb({ person, size = 18, className, style }: { person: Person; s
             style={{
                 width: size,
                 height: size,
-                background: `radial-gradient(circle at 30% 26%, color-mix(in oklch, white 70%, ${tone(a)}) 0, ${tone(a)} 34%, color-mix(in oklch, ${tone(a)} 40%, ${tone(b)}) 62%, ${tone(b)} 100%)`,
+                // Flat tone, no gradient (house rule).
+                background: tone(a),
                 ...style,
             }}
         />
@@ -71,7 +72,7 @@ export function Orb({ person, size = 18, className, style }: { person: Person; s
 
 /** The project's colour tile beside its name. */
 export function ProjectMark({ tones, className }: { tones: [Tone, Tone]; className?: string }) {
-    return <span aria-hidden className={cn('size-[14px] shrink-0 rounded-[4px]', className)} style={{ background: `linear-gradient(160deg, ${tone(tones[0])}, ${tone(tones[1])})` }} />
+    return <span aria-hidden className={cn('size-[14px] shrink-0 rounded-[4px]', className)} style={{ background: tone(tones[0]) }} />
 }
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']

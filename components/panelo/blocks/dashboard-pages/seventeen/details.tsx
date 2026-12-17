@@ -117,8 +117,9 @@ export function Details({ onClose }: { onClose?: () => void }) {
                 <ul className="flex flex-col">
                     {company.lists.map((l) => (
                         <li key={l.name}>
-                            <a href={`#lists/${l.name.toLowerCase().replace(/\W+/g, '-')}`} className={cn('-mx-2 flex h-9 items-center gap-2.5 rounded-lg px-2 text-[13px] text-foreground/90 transition-colors duration-150 hover:bg-foreground/[0.04]', focusRing)}>
-                                <List aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+                            <a href={`#lists/${l.name.toLowerCase().replace(/\W+/g, '-')}`} className={cn('-mx-2 flex h-9 items-center gap-2 rounded-lg px-2 text-[13px] text-foreground/90 transition-colors duration-150 hover:bg-foreground/[0.04]', focusRing)}>
+                                {/* Same 14px glyph and gap-2 as the Fact rows above, so list names start on their label line. */}
+                                <List aria-hidden className="size-3.5 shrink-0 text-muted-foreground" strokeWidth={1.75} />
                                 <span className="flex-1 truncate">{l.name}</span>
                                 <span className={chip}>{l.status}</span>
                             </a>

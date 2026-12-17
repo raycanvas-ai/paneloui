@@ -1025,7 +1025,8 @@ function Sidebar({
                     </DropdownMenuContent>
                 </DropdownMenu>
             </div>
-            <div role="tablist" aria-label="Sidebar" className="flex h-[30px] shrink-0 items-end gap-[25px] border-b border-border/80 ps-[21px]">
+            {/* ps-4.5: the first tab label's ink starts on the heading and list line (18px). */}
+            <div role="tablist" aria-label="Sidebar" className="flex h-[30px] shrink-0 items-end gap-[25px] border-b border-border/80 ps-4.5">
                 {(
                     [
                         ['todos', 'To-dos'],
@@ -1057,11 +1058,12 @@ function Sidebar({
                         const isOpen = open.has(g.id)
                         return (
                             <section key={g.id} className="mb-[15px]">
+                                {/* ps-0.5 centres the 12px chevron on the 15px checkbox column below. */}
                                 <button
                                     type="button"
                                     aria-expanded={isOpen}
                                     onClick={() => toggleGroup(g.id)}
-                                    className={cn('flex h-[22px] cursor-pointer items-center gap-[13px] rounded-[6px] ps-1 pe-2 text-[16px] leading-5 font-medium', focusRing)}
+                                    className={cn('flex h-[22px] cursor-pointer items-center gap-[13px] rounded-[6px] ps-0.5 pe-2 text-[16px] leading-5 font-medium', focusRing)}
                                     style={{ color: g.tone === 'neutral' ? undefined : `color-mix(in oklch, ${tone(g.tone)} 70%, var(--foreground))` }}>
                                     <ChevronDown className={cn('size-3 text-foreground/40 transition-transform', !isOpen && '-rotate-90 rtl:rotate-90')} aria-hidden />
                                     {g.label}
