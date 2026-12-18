@@ -36,7 +36,7 @@ export function Sidebar({ query, onQuery, searchRef, area, onArea, areaCounts }:
                 <span className="sr-only">Switch agency</span>
             </button>
 
-            <label className={cn('mt-2.5 flex h-9 items-center gap-2 rounded-[10px] px-2.5 focus-within:ring-2 focus-within:ring-ring', surface)}>
+            <label className={cn('mt-2.5 flex h-9 items-center gap-2.5 rounded-[10px] px-2.5 focus-within:ring-2 focus-within:ring-ring', surface)}>
                 <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden />
                 <input
                     ref={searchRef}
