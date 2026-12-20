@@ -47,7 +47,7 @@ function drop(t: Trail, key: string): Trail {
     return { list: list.length ? list : [LOG], at }
 }
 
-export default function AuditLogPage() {
+export default function AuditLogPage({ credit = true }: { credit?: boolean }) {
     const [open, setOpen] = useState<Rec[]>(START)
     const [trail, setTrail] = useState<Trail>({ list: [LOG], at: 0 })
     const [rail, setRail] = useState(true)
@@ -154,7 +154,7 @@ export default function AuditLogPage() {
             <div className="flex min-h-0 flex-1">
                 {/* The column folds to zero width rather than unmounting, so the panel slides over to fill it. */}
                 <div inert={!rail} className={cn('hidden shrink-0 overflow-hidden transition-[width] duration-300 ease-[cubic-bezier(0.77,0,0.175,1)] motion-reduce:transition-none lg:flex', rail ? 'w-[228px]' : 'w-0')}>
-                    <Sidebar className="shrink-0" />
+                    <Sidebar credit={credit} className="shrink-0" />
                 </div>
 
                 <main className={cn('mx-2 mb-3 flex min-w-0 flex-1 flex-col overflow-hidden rounded-2xl bg-card ring-1 ring-border/80 transition-[margin] duration-300 ease-[cubic-bezier(0.77,0,0.175,1)] motion-reduce:transition-none', rail && 'lg:ms-0')}>
@@ -173,7 +173,7 @@ export default function AuditLogPage() {
             <Sheet side="left" open={nav} onOpenChange={setNav}>
                 <SheetContent overlayClassName="supports-backdrop-filter:backdrop-blur-none" className="w-[260px] max-w-[85vw] bg-[color-mix(in_oklab,var(--foreground)_4.5%,var(--background))] pt-2">
                     <SheetTitle className="sr-only">Navigation</SheetTitle>
-                    <Sidebar onClose={() => setNav(false)} className="w-full" />
+                    <Sidebar onClose={() => setNav(false)} credit={credit} className="w-full" />
                 </SheetContent>
             </Sheet>
         </Tabs>

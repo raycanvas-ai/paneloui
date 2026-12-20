@@ -123,7 +123,7 @@ const sections: { label: string; icon: Icon; count?: number }[] = [
 const slug = (text: string) => `#${text.toLowerCase().replace(/\W+/g, '-')}`
 
 /** The workspace switcher, your places, projects folding open to their sections, and the try-out links. */
-export function ProjectsPanel({ onHide, hideLabel = 'Hide sidebar', hideRef, className }: { onHide: () => void; hideLabel?: string; hideRef?: Ref<HTMLButtonElement>; className?: string }) {
+export function ProjectsPanel({ onHide, hideLabel = 'Hide sidebar', hideRef, className, credit = true }: { onHide: () => void; hideLabel?: string; hideRef?: Ref<HTMLButtonElement>; className?: string; credit?: boolean }) {
     const { items, newIssue, invite } = useWork()
     const open = items.filter((i) => i.mine.includes('assigned') && i.status !== 'done').length
 
@@ -252,6 +252,12 @@ export function ProjectsPanel({ onHide, hideLabel = 'Hide sidebar', hideRef, cla
                     </ul>
 
                     <TrialCard />
+                    {/* MIT credit: pass credit={false} to remove. */}
+                    {credit ? (
+                        <a href='https://www.paneloui.com/?ref=built-with' target='_blank' rel='noopener' className='mt-2 block w-fit rounded px-2 py-1 text-[11px] leading-4 text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring'>
+                            Built with Panelo
+                        </a>
+                    ) : null}
                 </div>
             </div>
         </nav>

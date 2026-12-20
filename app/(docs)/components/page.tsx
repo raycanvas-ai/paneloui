@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 
 import { ComponentsCatalog } from "@/components/application/app-shell/components-catalog";
-import { DocsShell } from "@/components/application/docs/docs-shell";
 import { breadcrumbs, JsonLd, pageMeta, shippedEntries } from "@/components/application/site/seo";
 
 export const metadata: Metadata = pageMeta(
@@ -13,9 +12,9 @@ export const metadata: Metadata = pageMeta(
 /** The component library: every category of the catalogue in the library frame. */
 export default function ComponentsPage() {
   return (
-    <DocsShell>
+    <>
       <JsonLd data={breadcrumbs([{ name: "Home", path: "/" }, { name: "Components", path: "/components" }])} />
       <ComponentsCatalog />
-    </DocsShell>
+    </>
   );
 }

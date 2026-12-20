@@ -21,7 +21,12 @@ export async function POST(request: Request) {
   const origin = siteOrigin(request);
   if (limited("checkout", request, 10)) return new Response("Too many checkout attempts. Try again in a few minutes.", { status: 429 });
 
-  const plan = String((await request.formData().catch(() => null))?.get("plan") ?? "");
+  const form = await request.formData().catch(() => null);
+  const plan = String(form?.get("plan") ?? "");
+  // Indian cards often decline foreign-currency charges, and UPI only shows for rupees, so India pays in INR
+  // (Dodo converts the price and the sale code). Told by the browser's time zone: the site sits behind Caddy,
+  // with no geo header. ponytail: India only; widen to adaptive currency if other markets decline USD.
+  const currency = ["Asia/Kolkata", "Asia/Calcutta"].includes(String(form?.get("tz") ?? "")) ? "INR" : "USD";
   // Own keys only: "constructor" or "__proto__" must not resolve to something on the prototype.
   const product = SELLING.has(plan) && Object.hasOwn(PRODUCTS[mode()], plan) ? PRODUCTS[mode()][plan as keyof (typeof PRODUCTS)["test_mode"]] : null;
   if (!product) return Response.redirect(`${origin}/#pricing`, 303);
@@ -36,8 +41,8 @@ export async function POST(request: Request) {
     method: "POST",
     body: JSON.stringify({
       product_cart: [{ product_id: product, quantity: 1 }],
-      // USD to match the prices on the site; Dodo would otherwise open in the buyer's local currency.
-      billing_currency: "USD",
+      // USD to match the prices on the site (rupees for India, above); Dodo would otherwise pick by location.
+      billing_currency: currency,
       ...(saleOn() && { discount_code: SALE.code }),
       // Dodo appends ?payment_id=…&status=…, which /account uses to record the licence straight away.
       return_url: `${origin}/account`,
@@ -51,7 +56,7 @@ export async function POST(request: Request) {
   const target = URL.canParse(session?.checkout_url ?? "") ? new URL(session!.checkout_url!) : null;
   const opened = Boolean(target && target.protocol === "https:" && /(^|\.)dodopayments\.com$/.test(target.hostname));
   after(() =>
-    capture(opened ? "checkout_started" : "checkout_failed", user?.id ?? visitor, { plan, signed_in: Boolean(user), $current_url: request.headers.get("referer") }, { request }),
+    capture(opened ? "checkout_started" : "checkout_failed", user?.id ?? visitor, { plan, currency, signed_in: Boolean(user), $current_url: request.headers.get("referer") }, { request }),
   );
   if (!opened) {
     return new Response("Checkout is unavailable right now. Please try again in a minute.", { status: 502 });

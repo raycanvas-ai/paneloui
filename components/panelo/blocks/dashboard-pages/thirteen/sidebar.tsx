@@ -15,13 +15,15 @@ type SidebarProps = {
     area: Area | null
     onArea: (area: Area | null) => void
     areaCounts: Record<Area, number>
+    /** The "Built with Panelo" link under the account (default on). */
+    credit?: boolean
 }
 
 const item = 'flex h-8 w-full items-center gap-2.5 rounded-[9px] px-2.5 text-[14px] text-foreground/75 transition-colors duration-150 hover:bg-(--rail) hover:text-foreground'
 const label = 'px-2.5 font-mono text-[10.5px] uppercase tracking-[0.08em] text-muted-foreground/80'
 const surface = 'bg-card shadow-xs ring-1 ring-(--line)'
 
-export function Sidebar({ query, onQuery, searchRef, area, onArea, areaCounts }: SidebarProps) {
+export function Sidebar({ query, onQuery, searchRef, area, onArea, areaCounts, credit = true }: SidebarProps) {
     return (
         <nav aria-label="Main" className="flex h-full flex-col">
             <button type="button" className={cn('flex h-[54px] w-full items-center gap-2.5 rounded-[12px] px-2.5 text-start', surface, focusRing)}>
@@ -137,6 +139,12 @@ export function Sidebar({ query, onQuery, searchRef, area, onArea, areaCounts }:
                 <ArrowUpDown className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
                 <span className="sr-only">Account menu</span>
             </button>
+            {/* MIT credit: pass credit={false} to remove. */}
+            {credit ? (
+                <a href='https://www.paneloui.com/?ref=built-with' target='_blank' rel='noopener' className='mt-2 block w-fit rounded px-2 py-1 text-[11px] leading-4 text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring'>
+                    Built with Panelo
+                </a>
+            ) : null}
         </nav>
     )
 }

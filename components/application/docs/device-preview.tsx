@@ -5,6 +5,7 @@ import { RiComputerLine, RiSmartphoneLine, RiTabletLine } from "@remixicon/react
 import { SegmentedControl, SegmentedControlItem } from "@ui-sdk/react/segmented-control";
 
 import { useLookFrame } from "@/components/application/docs/looks";
+import { BlockShape, type Shape } from "@/components/application/docs/skeletons";
 import { cx } from "@/utils/cx";
 
 export type Device = "desktop" | "tablet" | "mobile";
@@ -82,11 +83,31 @@ export function DeviceSwitcher({ device, onChange, className }: { device: Device
  * state: its real width is the device's, and it's scaled to fit the column (and, for a tablet or phone,
  * the window's height). Desktop fills the box edge to edge; a tablet or phone sits framed on a stage.
  */
-export function DeviceStage({ device, src, title }: { device: Device; src: string; title: string }) {
+export function DeviceStage({ device, src, title, shape = "shell" }: { device: Device; src: string; title: string; shape?: Shape }) {
   const stage = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   useLookFrame(frame);
   const [box, setBox] = useState<{ width: number; height: number } | null>(null);
+  // The block shows once its page has loaded and painted; until then (and while it fades in) a skeleton holds its place.
+  const [ready, setReady] = useState(false);
+  const [skeleton, setSkeleton] = useState(true);
+  useEffect(() => {
+    const el = frame.current;
+    if (!el) return;
+    let a = 0;
+    let b = 0;
+    const done = () => (a = requestAnimationFrame(() => (b = requestAnimationFrame(() => setReady(true)))));
+    // Server-rendered, the frame can finish loading before this runs: then there's no load event left to wait for.
+    const doc = el.contentDocument;
+    if (doc?.readyState === "complete" && doc.location.href !== "about:blank") done();
+    el.addEventListener("load", done);
+    return () => (el.removeEventListener("load", done), cancelAnimationFrame(a), cancelAnimationFrame(b));
+  }, []);
+  useEffect(() => {
+    if (!ready) return;
+    const id = window.setTimeout(() => setSkeleton(false), 320);
+    return () => window.clearTimeout(id);
+  }, [ready]);
   // Sizes animate only once the page has settled, so a remembered phone appears as a phone, not a shrinking desktop.
   const [animate, setAnimate] = useState(false);
   useEffect(() => {
@@ -147,14 +168,20 @@ export function DeviceStage({ device, src, title }: { device: Device; src: strin
         }}
       >
         <div
-          className="origin-top-left rtl:origin-top-right"
+          className="relative origin-top-left rtl:origin-top-right"
           style={{
             width: spec.width,
             height: spec.height,
             transform: scale === null ? `scale(calc(tan(atan2(100cqw, ${spec.width}px))))` : `scale(${scale})`,
           }}
         >
-          <iframe ref={frame} src={src} title={`${title} preview, ${spec.label.toLowerCase()}`} className="size-full border-0" />
+          <iframe ref={frame} src={src} title={`${title} preview, ${spec.label.toLowerCase()}`} className={cx("size-full border-0 transition-opacity duration-300 ease-out", !ready && "opacity-0")} />
+          {/* At the device's own size, under the same scale as the block, so it has the block's proportions. */}
+          {skeleton ? (
+            <div className={cx("absolute inset-0 transition-opacity duration-300 ease-out", ready && "opacity-0")}>
+              <BlockShape shape={shape} compact={spec.width < 1024} />
+            </div>
+          ) : null}
         </div>
       </div>
     </div>

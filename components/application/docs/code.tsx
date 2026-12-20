@@ -220,9 +220,14 @@ export function CodeBlock({
 
 /** Package-manager tabs, for a code block's header. */
 export function ManagerTabs({ value, onChange }: { value: PackageManager; onChange: (pm: PackageManager) => void }) {
+  return <HeaderTabs label="Package manager" options={PACKAGE_MANAGERS.map((pm) => ({ value: pm, label: pm }))} value={value} onChange={onChange} />;
+}
+
+/** Small tabs for a code block's header: package managers, agent clients. */
+export function HeaderTabs<T extends string>({ label, options, value, onChange }: { label: string; options: { value: T; label: string }[]; value: T; onChange: (value: T) => void }) {
   return (
-    <div role="radiogroup" aria-label="Package manager" className="-ms-1.5 flex items-center gap-0.5">
-      {PACKAGE_MANAGERS.map((pm) => (
+    <div role="radiogroup" aria-label={label} className="-ms-1.5 flex items-center gap-0.5 overflow-x-auto [scrollbar-width:none]">
+      {options.map(({ value: pm, label: text }) => (
         <button
           key={pm}
           type="button"
@@ -230,12 +235,12 @@ export function ManagerTabs({ value, onChange }: { value: PackageManager; onChan
           aria-checked={value === pm}
           onClick={() => onChange(pm)}
           className={cx(
-            "h-7 cursor-pointer rounded-md px-2 font-mono text-[12.5px] transition-colors",
+            "h-7 shrink-0 cursor-pointer rounded-md px-2 font-mono text-[12.5px] transition-colors",
             value === pm ? "bg-site-pill text-site-ink" : "text-site-muted hover:text-site-ink",
             focus,
           )}
         >
-          {pm}
+          {text}
         </button>
       ))}
     </div>

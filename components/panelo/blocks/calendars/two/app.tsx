@@ -27,6 +27,8 @@ export type AppointmentsPageProps = SchedulerProps & {
   /** The id of the page you're on (default `appointment`). */
   defaultNav?: string;
   onNavigate?: (id: string) => void;
+  /** The "Built with Panelo" link in the sidebar (default on). */
+  credit?: boolean;
 };
 
 const iconButton = cn(
@@ -46,6 +48,7 @@ export function AppointmentsPage({
   waitlistPanel = "open",
   shortcuts = true,
   headerStart,
+  credit,
   className,
   ...scheduler
 }: AppointmentsPageProps) {
@@ -90,6 +93,7 @@ export function AppointmentsPage({
     onNavigate: navigate,
     labels: L,
     fmt,
+    credit,
   };
 
   return (

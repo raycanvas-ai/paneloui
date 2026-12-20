@@ -42,7 +42,7 @@ const TABS: { id: Tab; label: string; icon: Icon; filter?: Filter }[] = [
 const crumb = cn('-mx-1 inline-flex items-center gap-1.5 rounded-md px-1 whitespace-nowrap text-muted-foreground transition-colors duration-150 hover:text-foreground', focusRing)
 const panelClass = 'outline-none focus-visible:rounded-lg focus-visible:ring-2 focus-visible:ring-ring'
 
-export default function CompanyPage() {
+export default function CompanyPage({ credit = true }: { credit?: boolean }) {
     const [tab, setTab] = useState<Tab>('activity')
     const [shown, setShown] = useState<Filter[]>(ALL)
     const [nav, setNav] = useState(false)
@@ -73,7 +73,7 @@ export default function CompanyPage() {
         <div className={cn('flex h-svh overflow-hidden bg-background font-sans text-foreground antialiased [&:dir(rtl)]:[--dir:-1]', palette)}>
             {/* The column folds to zero width rather than unmounting, so the sheet slides over to fill it. */}
             <div inert={!rail} className={cn('hidden shrink-0 overflow-hidden transition-[width] duration-300 ease-[cubic-bezier(0.77,0,0.175,1)] motion-reduce:transition-none lg:flex', rail ? 'w-[248px]' : 'w-0')}>
-                <Sidebar workspace={workspace} onWorkspace={setWorkspace} onFold={() => fold(false)} foldRef={hideRef} className="shrink-0" />
+                <Sidebar workspace={workspace} onWorkspace={setWorkspace} onFold={() => fold(false)} foldRef={hideRef} credit={credit} className="shrink-0" />
             </div>
 
             <div className={cn('flex min-w-0 flex-1 flex-col overflow-hidden bg-card transition-[margin] duration-300 ease-[cubic-bezier(0.77,0,0.175,1)] motion-reduce:transition-none lg:my-1.5 lg:me-1.5 lg:rounded-xl lg:ring-1 lg:ring-border/70', !rail && 'lg:ms-1.5')}>
@@ -183,7 +183,7 @@ export default function CompanyPage() {
             <Sheet side="left" open={nav} onOpenChange={setNav}>
                 <SheetContent className="w-[280px] max-w-[85vw] bg-background">
                     <SheetTitle className="sr-only">Navigation</SheetTitle>
-                    <Sidebar workspace={workspace} onWorkspace={setWorkspace} onClose={() => setNav(false)} className="w-full" />
+                    <Sidebar workspace={workspace} onWorkspace={setWorkspace} onClose={() => setNav(false)} credit={credit} className="w-full" />
                 </SheetContent>
             </Sheet>
             <Sheet side="right" open={details} onOpenChange={setDetails}>

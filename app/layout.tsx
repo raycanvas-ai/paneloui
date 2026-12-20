@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Script from "next/script";
 import { Geist, Geist_Mono, Inter, JetBrains_Mono } from "next/font/google";
 import { PromoBar } from "@/components/application/site/promo-bar";
 import { DirectionProvider } from "@/components/foundations/direction/direction";
@@ -44,12 +43,19 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       className={`${inter.variable} ${jetbrainsMono.variable} ${geist.variable} ${geistMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
+      <head>
+        {/* Applies the stored theme before first paint, so a dark-mode visitor never sees a light flash.
+            A plain blocking script: next/script's beforeInteractive only queues it for Next's runtime, which
+            runs after the first paint (a light frame, then every colour transition animating to dark).
+            The key matches the theme toggle. */}
+        <script
+          id="panelo-theme"
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var dark=localStorage.getItem("panelo:theme")==="dark";document.documentElement.classList.toggle("dark",dark)}catch(e){document.documentElement.classList.remove("dark")}})();`,
+          }}
+        />
+      </head>
       <body className="flex min-h-full flex-col font-sans">
-        {/* Applies the stored theme before first paint, so a dark-mode visitor
-            never sees a light flash. The key matches the theme toggle. */}
-        <Script id="panelo-theme" strategy="beforeInteractive">
-          {`(function(){try{var dark=localStorage.getItem("panelo:theme")==="dark";document.documentElement.classList.toggle("dark",dark)}catch(e){document.documentElement.classList.remove("dark")}})();`}
-        </Script>
         <DirectionProvider locale="en-US">
           <PromoBar />
           {children}

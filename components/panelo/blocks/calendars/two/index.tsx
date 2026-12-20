@@ -36,6 +36,6 @@ export type {
 export { defaultLabels, formatter } from "./lib";
 export type { Format, SchedulerLabels } from "./lib";
 
-export default function AppointmentsPreview() {
-  return <AppointmentsPage shortcuts />;
+export default function AppointmentsPreview({ credit = true }: { credit?: boolean }) {
+  return <AppointmentsPage shortcuts credit={credit} />;
 }

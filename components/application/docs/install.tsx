@@ -179,11 +179,11 @@ const EDITION_NOTE: Record<Edition, string> = {
  * cross-fade: the first line never moves and sits centred on the picker (5px = (32px picker - 22px line) / 2), and
  * nothing under them moves whichever note is longer.
  */
-function EditionPicker({ entry }: { entry: Entry }) {
+export function EditionPicker({ entry }: { entry?: Entry }) {
   const [edition, setEdition] = useEdition();
   // The thumb slides only once the reader picks, never when a remembered choice lands after hydration.
   const [picked, setPicked] = useState(false);
-  if (!hasBase(entry.href))
+  if (entry && !hasBase(entry.href))
     return <p className="mt-3 max-w-[620px] text-site-body text-pretty text-site-muted">This page runs on UI SDK&rsquo;s agent engine, so it installs on UI SDK only. Every other Panelo page also comes in Base UI.</p>;
   const pick = (next: Edition) => {
     setPicked(true);
@@ -227,7 +227,7 @@ function EditionPicker({ entry }: { entry: Entry }) {
             tabIndex={edition === e.value ? 0 : -1}
             onClick={() => {
               pick(e.value);
-              track("edition_selected", { edition: e.value, slug: entry.href });
+              track("edition_selected", { edition: e.value, slug: entry?.href ?? "docs" });
             }}
             className={cx(
               "relative h-7 cursor-pointer rounded-full px-3 text-site-body-medium whitespace-nowrap transition-colors duration-150",
@@ -251,7 +251,7 @@ function EditionPicker({ entry }: { entry: Entry }) {
 }
 
 /** A numbered step: a counter on a rail, a title, then its content. */
-function Step({ title, children, last = false }: { title: ReactNode; children?: ReactNode; last?: boolean }) {
+export function Step({ title, children, last = false }: { title: ReactNode; children?: ReactNode; last?: boolean }) {
   return (
     <li className="relative ps-10 pb-8 [counter-increment:step] last:pb-0">
       <span aria-hidden className="absolute start-0 top-0 grid size-7 place-items-center rounded-full bg-site-pill font-mono text-[12.5px] text-site-ink ring-4 ring-site-page before:content-[counter(step)]" />
@@ -306,12 +306,14 @@ function StyleStep({ registry, style, pm, setPm, edition }: { registry: string; 
   );
 }
 
+/** The keyed Pro registry, for components.json (the shadcn CLI and its MCP server both read it). */
+export const PRO_REGISTRY = `"registries": {\n  "@panelo-pro": {\n    "url": "${SITE}/r/pro/{name}.json",\n    "headers": { "Authorization": "Bearer \${PANELO_LICENSE_KEY}" }\n  }\n}`;
+
 function ProSteps({ entry }: { entry: Entry }) {
   const [pm, setPm] = usePackageManager();
   const [edition] = useEdition();
   const command = installCommand(entry.href, pm, edition);
   const style = entry.style && (edition === "base" && hasBase(entry.href) ? `${entry.style}-base` : entry.style);
-  const registry = `"registries": {\n  "@panelo-pro": {\n    "url": "${SITE}/r/pro/{name}.json",\n    "headers": { "Authorization": "Bearer \${PANELO_LICENSE_KEY}" }\n  }\n}`;
   return (
     <ol className="flex flex-col [counter-reset:step]">
       <Step title="Add your licence key">
@@ -325,7 +327,7 @@ function ProSteps({ entry }: { entry: Entry }) {
         <CodeBlock code="PANELO_LICENSE_KEY=your-key" lang="bash" header={path(".env.local")} fold={0} />
       </Step>
       <Step title="Add the Pro registry to components.json">
-        <CodeBlock code={registry} lang="css" header={path("components.json")} fold={0} />
+        <CodeBlock code={PRO_REGISTRY} lang="css" header={path("components.json")} fold={0} />
       </Step>
       <Step title="Install" last={!entry.style}>
         <CodeBlock

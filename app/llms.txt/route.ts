@@ -32,6 +32,8 @@ export function GET() {
     "",
     `Run \`npx shadcn@latest add @panelo/<item>\` for the UI SDK edition or \`@panelo/<item>-base\` for Base UI (or pnpm dlx, yarn, bunx --bun). \`@panelo\` is in the shadcn CLI's built-in registry index, so no components.json setup is needed; the full URL \`${SITE}/r/<item>.json\` also works. Pro items use \`${SITE}/r/pro/{name}.json\` with a licence key header.`,
     "",
+    `Agents can browse and install Panelo through the shadcn MCP server: \`npx shadcn@latest mcp init --client claude\` (or cursor, vscode, codex, opencode), then list \`"@panelo": "${SITE}/r/{name}.json"\` under \`registries\` in components.json (the MCP server only sees registries listed there). Guides: [Installation](${SITE}/docs/installation), [MCP server](${SITE}/docs/mcp).`,
+    "",
     "## Pricing",
     "",
     ...PLANS.map((p) =>

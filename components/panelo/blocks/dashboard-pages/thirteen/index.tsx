@@ -51,7 +51,7 @@ const segment = 'flex rounded-[10px] bg-(--board) p-[3px] ring-1 ring-(--line)'
 const segmentItem = 'h-7 cursor-pointer rounded-[7px] px-2.5 text-[13px] text-muted-foreground transition-colors hover:text-foreground aria-pressed:bg-card aria-pressed:font-medium aria-pressed:text-foreground aria-pressed:shadow-xs aria-pressed:ring-1 aria-pressed:ring-(--line)'
 const control = 'flex h-[34px] items-center justify-center gap-1.5 rounded-[10px] bg-card text-[13px] font-medium ring-1 ring-(--line) transition-colors hover:bg-(--board)'
 
-export default function SchedulePage() {
+export default function SchedulePage({ credit = true }: { credit?: boolean }) {
     const [offset, setOffset] = useState(0)
     const [view, setView] = useState<'day' | 'week'>('day')
     const [mode, setMode] = useState<'caregivers' | 'clients'>('caregivers')
@@ -196,6 +196,7 @@ export default function SchedulePage() {
 
     const sidebar = (
         <Sidebar
+            credit={credit}
             query={query}
             onQuery={setQuery}
             searchRef={search}

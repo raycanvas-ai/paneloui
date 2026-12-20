@@ -325,6 +325,8 @@ type Props = {
   foldRef?: Ref<HTMLButtonElement>;
   /** The phone drawer: a close button instead. */
   onClose?: () => void;
+  /** The "Built with Panelo" link at the foot (default on). */
+  credit?: boolean;
   /** Shell strings; defaults to the Scheduler's English labels. */
   labels?: SchedulerLabels;
   fmt?: Format;
@@ -342,6 +344,7 @@ export function Sidebar({
   onFold,
   foldRef,
   onClose,
+  credit = true,
   labels: L = defaultLabels,
   fmt = DEFAULT_FMT,
   className,
@@ -492,6 +495,12 @@ export function Sidebar({
             ),
           )}
         </div>
+      ) : null}
+      {/* MIT credit: pass credit={false} to remove. */}
+      {credit ? (
+          <a href="https://www.paneloui.com/?ref=built-with" target="_blank" rel="noopener" className="mx-2 mb-1 block w-fit rounded px-2 py-1 text-[11px] leading-4 text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
+              Built with Panelo
+          </a>
       ) : null}
     </nav>
   );
