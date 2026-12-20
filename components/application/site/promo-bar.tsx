@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { Gift } from "@keyline-icons/react/duotone";
 import { RiArrowRightLine, RiCloseLine } from "@remixicon/react";
 
-import { SALE } from "@/components/application/site/pricing";
+import { SALE, SALE_PCT } from "@/components/application/site/pricing";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -40,7 +40,7 @@ export function PromoBar() {
           <Gift className="size-4 shrink-0" aria-hidden />
           <span className="truncate">
             <span className="font-semibold">
-              ${SALE.off} off Pro: {SALE.code}
+              <span className="max-sm:hidden">{SALE.name}: </span>{SALE_PCT}% off Pro with {SALE.code}
             </span>
             {now !== null && (
               <span className="tabular-nums">
@@ -65,3 +65,4 @@ export function PromoBar() {
     </div>
   );
 }
+

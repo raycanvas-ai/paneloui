@@ -327,10 +327,12 @@ type Props = {
     foldRef?: Ref<HTMLButtonElement>
     /** The phone drawer: a close button instead. */
     onClose?: () => void
+    /** The "Built with Panelo" link under the account (default on). */
+    credit?: boolean
     className?: string
 }
 
-export function Sidebar({ workspace, onWorkspace, onFold, foldRef, onClose, className }: Props) {
+export function Sidebar({ workspace, onWorkspace, onFold, foldRef, onClose, credit = true, className }: Props) {
     const [view, setView] = useState('workspace')
     const [query, setQuery] = useState('')
     const input = useRef<HTMLInputElement>(null)
@@ -456,6 +458,12 @@ export function Sidebar({ workspace, onWorkspace, onFold, foldRef, onClose, clas
                 <div className="mt-2">
                     <Account />
                 </div>
+                {/* MIT credit: pass credit={false} to remove. */}
+                {credit ? (
+                    <a href='https://www.paneloui.com/?ref=built-with' target='_blank' rel='noopener' className='mt-1 block w-fit rounded px-2 py-1 text-[11px] leading-4 text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring'>
+                        Built with Panelo
+                    </a>
+                ) : null}
             </div>
         </nav>
     )

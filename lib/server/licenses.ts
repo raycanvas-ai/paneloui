@@ -1,9 +1,11 @@
 import { createHash, randomBytes } from "node:crypto";
 import { and, eq, isNull } from "drizzle-orm";
+import { after } from "next/server";
 
 import { capture } from "@/lib/server/analytics";
 import { getDb } from "@/lib/server/db";
 import { dodo, planFor, SEATS, type DodoPayment } from "@/lib/server/dodo";
+import { sendRetryEmail } from "@/lib/server/recover";
 import { licenses, users, type License } from "@/lib/server/schema";
 
 const hash = (key: string) => createHash("sha256").update(key).digest("hex");
@@ -33,7 +35,11 @@ export async function syncPayment(paymentId: string): Promise<License | null> {
     return null;
   }
   if (payment.status !== "succeeded") {
-    if (payment.status === "failed") await capture("payment_failed", person, facts, { dedupe: paymentId, timestamp: payment.created_at });
+    if (payment.status === "failed") {
+      await capture("payment_failed", person, facts, { dedupe: paymentId, timestamp: payment.created_at });
+      // After the response, so Dodo's webhook is acknowledged at once while the email waits out a quick retry.
+      after(() => sendRetryEmail(payment, plan));
+    }
     return null;
   }
 

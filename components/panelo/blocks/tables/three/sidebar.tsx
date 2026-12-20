@@ -75,10 +75,12 @@ const row = cn(
 type Props = {
     /** The phone drawer: a close button beside Back to app. */
     onClose?: () => void
+    /** The "Built with Panelo" link at the foot (default on). */
+    credit?: boolean
     className?: string
 }
 
-export function Sidebar({ onClose, className }: Props) {
+export function Sidebar({ onClose, credit = true, className }: Props) {
     return (
         <nav aria-label="Store settings" className={cn('flex h-full min-h-0 w-[228px] flex-col overflow-y-auto overscroll-contain px-2 pt-1 pb-2 select-none [scrollbar-width:none]', className)}>
             <div className="flex items-center gap-1">
@@ -109,6 +111,12 @@ export function Sidebar({ onClose, className }: Props) {
                     </ul>
                 </section>
             ))}
+            {/* MIT credit: pass credit={false} to remove. */}
+            {credit ? (
+                <a href='https://www.paneloui.com/?ref=built-with' target='_blank' rel='noopener' className='mt-auto block w-fit rounded px-2 py-1 text-[11px] leading-4 text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring'>
+                    Built with Panelo
+                </a>
+            ) : null}
         </nav>
     )
 }

@@ -3,7 +3,7 @@
 import { useRef, type ReactElement } from "react";
 
 import { ALL_ENTRIES, COMPONENT_SECTIONS, type SectionKind } from "@/components/application/docs/components-index";
-import { lookById, useLook, useLookFrame } from "@/components/application/docs/looks";
+import { customVars, lookById, useCustom, useLook, useLookFrame } from "@/components/application/docs/looks";
 import { Scaled, TEMPLATE_CARD, TemplateFrame } from "@/components/application/docs/preview-frames";
 import { ActivityHeatmap } from "@/components/panelo/blocks/charts/activity-heatmap";
 import { BalanceChart } from "@/components/panelo/blocks/charts/balance-chart";
@@ -50,8 +50,10 @@ const CHARTS: Record<string, () => ReactElement> = {
 export function PaneloChart({ slug }: { slug: string }) {
   const Chart = CHARTS[slug];
   const look = lookById(useLook());
+  const custom = useCustom();
+  // Rendered in the page, so the customisation rides on the wrapper's own style (it starts empty on the server).
   return Chart ? (
-    <div data-panelo data-look={look?.id} className={look ? (look.dark ? "dark text-foreground" : "text-foreground") : "text-foreground"}>
+    <div data-panelo data-look={look?.id} style={customVars(custom)} className={look ? (look.dark ? "dark text-foreground" : "text-foreground") : "text-foreground"}>
       <Chart />
     </div>
   ) : null;

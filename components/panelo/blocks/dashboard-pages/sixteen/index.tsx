@@ -70,7 +70,7 @@ const clear = 'bg-transparent transition-none supports-backdrop-filter:backdrop-
 
 const typing = (target: EventTarget | null) => target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))
 
-export default function MyWeekPage() {
+export default function MyWeekPage({ credit = true }: { credit?: boolean }) {
     const [items, setItems] = useState<Item[]>(seedItems)
     const [unread, setUnread] = useState(() => activity.filter((a) => a.unread).map((a) => a.id))
     const [tab, setTab] = useState<Tab>('summary')
@@ -273,7 +273,7 @@ export default function MyWeekPage() {
                         <div className="flex min-h-0 flex-1">
                             {/* The sidebar folds to zero width rather than unmounting, so the page slides over to fill it. */}
                             <aside inert={!panelOpen} aria-hidden={!panelOpen} className={cn('hidden shrink-0 overflow-hidden border-e transition-[width,border-color] lg:block', slide, panelOpen ? 'w-[214px] border-border/70' : 'w-0 border-transparent')}>
-                                <ProjectsPanel onHide={hidePanel} hideRef={hideRef} />
+                                <ProjectsPanel onHide={hidePanel} hideRef={hideRef} credit={credit} />
                             </aside>
 
                             <main className="min-w-0 flex-1 overflow-y-auto [scrollbar-gutter:stable]">
@@ -342,7 +342,7 @@ export default function MyWeekPage() {
                     <Sheet side="left" open={nav} onOpenChange={setNav}>
                         <SheetContent className="w-[280px] max-w-[85vw] bg-card">
                             <SheetTitle className="sr-only">Navigation</SheetTitle>
-                            <ProjectsPanel onHide={() => setNav(false)} hideLabel="Close navigation" className="w-full" />
+                            <ProjectsPanel onHide={() => setNav(false)} hideLabel="Close navigation" className="w-full" credit={credit} />
                         </SheetContent>
                     </Sheet>
                     <Sheet side="right" open={card} onOpenChange={setCard}>

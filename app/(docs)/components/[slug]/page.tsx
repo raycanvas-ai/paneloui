@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 
 import { COMPONENT_SECTIONS } from "@/components/application/docs/components-index";
 import { ComponentDetailPage } from "@/components/application/docs/component-detail-page";
-import { breadcrumbs, entryMeta, JsonLd } from "@/components/application/site/seo";
+import { breadcrumbs, entryMeta, entrySchema, JsonLd } from "@/components/application/site/seo";
 
 const entries = COMPONENT_SECTIONS.flatMap((section) => section.entries).filter((entry) => entry.status === "shipped");
 const find = (slug: string) => entries.find((entry) => entry.href === `/components/${slug}`);
@@ -29,6 +29,7 @@ export default async function ComponentPage({ params }: { params: Promise<{ slug
           { name: entry.name, path: entry.href },
         ])}
       />
+      <JsonLd data={entrySchema(entry)} />
       <ComponentDetailPage href={entry.href} />
     </>
   );

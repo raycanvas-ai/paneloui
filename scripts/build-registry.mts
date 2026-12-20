@@ -270,9 +270,12 @@ for (const dir of [FREE_OUT, PRO_OUT, FREE_TEMPLATES_OUT]) {
 }
 type Written = { name: string; type: string; title: string; description: string };
 const index: Written[] = [];
+const proIndex: Written[] = [];
 const write = (dir: string, data: Written, listed = true) => {
   writeFileSync(join(dir, `${data.name}.json`), JSON.stringify(data, null, 2));
-  if (dir === FREE_OUT && listed) index.push({ name: data.name, type: data.type, title: data.title, description: data.description });
+  const entry = { name: data.name, type: data.type, title: data.title, description: data.description };
+  if (dir === FREE_OUT && listed) index.push(entry);
+  if (dir === PRO_OUT) proIndex.push(entry);
 };
 /** One edition's items: free ones (+ demos and primitives) in public/r, Pro ones and style skills in registry-pro. */
 function buildEdition(edition: Edition) {
@@ -386,6 +389,9 @@ buildEdition("base");
 // The index shadcn's registry directory and `shadcn search @panelo` read. Free items only, both editions, and no
 // file contents: those stay in each item's own JSON.
 writeFileSync(join(FREE_OUT, "registry.json"), JSON.stringify({ name: "panelo", homepage: SITE, items: index }, null, 2));
+// The Pro index, behind the key like every Pro item (app/r/pro serves it as @panelo-pro/registry): the shadcn MCP
+// server lists and searches a registry through it, so without it a buyer's agent can't find Pro items.
+writeFileSync(join(PRO_OUT, "registry.json"), JSON.stringify({ name: "panelo-pro", homepage: SITE, items: proIndex }, null, 2));
 
 // --- Templates: one tarball each, its folder at the top, so `tar -xz` makes ./<slug>. --------------------
 // Nothing is packed before launch day (TEMPLATES_LAUNCH in components/application/site/templates.ts).

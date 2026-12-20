@@ -10,6 +10,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const components = COMPONENT_SECTIONS.flatMap((s) => s.entries).filter((e) => e.status === "shipped");
   return [
     "/",
+    "/docs/installation",
+    "/docs/mcp",
     "/components",
     ...components.map((e) => e.href),
     "/templates",

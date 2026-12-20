@@ -6,6 +6,9 @@ import { syncPayment } from "@/lib/server/licenses";
  * path refunds and chargebacks take. Every event only names a payment; syncPayment re-reads it from
  * Dodo, so even a valid signature can't hand out a licence the API doesn't agree with.
  */
+// Room for the retry email's wait (lib/server/recover.ts), which runs after the response.
+export const maxDuration = 300;
+
 export async function POST(request: Request) {
   // Comma-separated: the test and the live endpoint each sign with their own secret. The Dodo business is
   // shared with other products, so events for them arrive too; syncPayment ignores any payment that isn't

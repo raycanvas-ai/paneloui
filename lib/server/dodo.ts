@@ -44,7 +44,7 @@ export type DodoPayment = {
   refund_status?: string | null;
   dispute_status?: string | null;
   customer: { email: string };
-  /** In the smallest unit; checkout is always USD, so cents. */
+  /** In the smallest unit of `currency`: USD cents, or paise for India. */
   total_amount: number;
   currency: string;
   discount_id?: string | null;

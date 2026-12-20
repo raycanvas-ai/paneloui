@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { ALL_ENTRIES, COMPONENT_SECTIONS, type Entry } from "@/components/application/docs/components-index";
+import { summaryOf } from "@/components/application/docs/summaries";
 import { FAQ } from "@/components/application/site/faq";
 import { PLANS } from "@/components/application/site/pricing";
 import { SITE } from "@/components/application/site/templates";
@@ -63,8 +64,8 @@ export function entryMeta(entry: Entry): Metadata {
   // ("Revenue Chart"), so no title repeats itself. Under 60 characters with the brand; shadcn/ui is in the description.
   const nouns = kindOf(entry).split(" ").slice(1);
   const title = nouns.some((n) => entry.name.includes(n)) ? `${entry.name} for React` : `${entry.name}: ${kindOf(entry)}`;
-  const terms = entry.tier === "free" ? "Free and MIT-licensed" : "Panelo Pro";
-  const description = `${entry.description} ${terms}; installs with the shadcn CLI.`;
+  // The one-sentence summary, so the snippet is never cut mid-list (under ~160 characters with the suffix).
+  const description = `${summaryOf(entry)} ${entry.tier === "free" ? "Free shadcn/ui block, MIT." : "A Panelo Pro shadcn/ui block."}`;
   // Shares the site-wide card (SHARE_IMAGE) via pageMeta.
   return pageMeta(entry.href, title, description);
 }
@@ -119,6 +120,25 @@ export const homeGraph = {
     },
   ],
 };
+
+/** A component page's structured data: what the item is, in the summary's words, and the facts the page states. */
+export function entrySchema(entry: Entry) {
+  const free = entry.tier === "free";
+  return {
+    "@context": "https://schema.org",
+    "@type": "SoftwareSourceCode",
+    name: `${entry.name} (${BRAND})`,
+    description: summaryOf(entry),
+    abstract: entry.description,
+    url: `${SITE}${entry.href}`,
+    programmingLanguage: ["TypeScript", "React"],
+    runtimePlatform: "React 19, Tailwind CSS v4",
+    keywords: [kindOf(entry), "shadcn/ui", "Tailwind CSS", "Base UI", "UI SDK"],
+    isAccessibleForFree: free,
+    ...(free ? { license: "https://opensource.org/licenses/MIT", codeRepository: REPO_URL } : {}),
+    publisher: { "@type": "Organization", name: MAKER.name, url: MAKER.url },
+  };
+}
 
 export function breadcrumbs(items: { name: string; path: string }[]) {
   return {

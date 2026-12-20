@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
-import { RiArrowRightSFill, RiFullscreenLine } from "@remixicon/react";
+import { RiArrowDownSLine, RiArrowRightSFill, RiFullscreenLine } from "@remixicon/react";
 
 import {
   sectionOf,
@@ -19,7 +19,11 @@ import {
   Installation,
 } from "@/components/application/docs/install";
 import { LookPlayer } from "@/components/application/docs/look-player";
-import { useLook } from "@/components/application/docs/looks";
+import { shapeOf } from "@/components/application/docs/skeletons";
+import { factsOf, featuresOf, summaryOf } from "@/components/application/docs/summaries";
+import { cx } from "@/utils/cx";
+import { lookQuery, useCustom, useLook } from "@/components/application/docs/looks";
+import { ThemeEditor } from "@/components/application/docs/theme-editor";
 import {
   PaneloChart,
   slugOf,
@@ -38,10 +42,11 @@ export function ComponentDetail({ entry }: { entry: Entry }) {
   const slug = slugOf(entry.href);
   const preview = `/preview/${slug}${slug === "dashboard-pages-11" ? "?assistant" : ""}`;
   const look = useLook();
+  const custom = useCustom();
   const [device, setDevice] = usePreviewDevice();
-  const fullScreen = look
-    ? `${preview}${preview.includes("?") ? "&" : "?"}look=${look}`
-    : preview;
+  // Full screen opens in the theme being previewed, customisation and all.
+  const query = lookQuery(look, custom);
+  const fullScreen = query ? `${preview}${preview.includes("?") ? "&" : "?"}${query}` : preview;
   const [view, setView] = useState("preview");
   // The Code tab takes the preview's height, so switching tabs doesn't make the page jump.
   const stage = useRef<HTMLDivElement>(null);
@@ -77,9 +82,7 @@ export function ComponentDetail({ entry }: { entry: Entry }) {
           <CopyInstall entry={entry} />
         </span>
       </div>
-      <p className="mt-2 line-clamp-3 max-w-[760px] text-site-body text-pretty text-site-muted sm:line-clamp-none">
-        {entry.description}
-      </p>
+      <About entry={entry} />
 
       <SiteTabs
         label="View"
@@ -98,6 +101,7 @@ export function ComponentDetail({ entry }: { entry: Entry }) {
           view === "preview" ? (
             <div className="flex items-center gap-2">
               <LookPlayer className="hidden md:inline-flex" />
+              <ThemeEditor />
               {/* Device sizes need room to show a phone beside a tablet; on a phone the page already is one. */}
               <DeviceSwitcher
                 device={device}
@@ -134,7 +138,7 @@ export function ComponentDetail({ entry }: { entry: Entry }) {
                 </div>
               </div>
             ) : (
-              <DeviceStage device={device} src={preview} title={entry.name} />
+              <DeviceStage device={device} src={preview} title={entry.name} shape={shapeOf(entry.href)} />
             )}
           </div>
         </SiteTabPanel>
@@ -145,6 +149,51 @@ export function ComponentDetail({ entry }: { entry: Entry }) {
         </SiteTabPanel>
       </SiteTabs>
       <Installation entry={entry} slug={slug} />
+    </div>
+  );
+}
+
+/**
+ * What the item is: its one-sentence summary, then Show more opens the full feature list and the facts. Both are in
+ * the HTML when closed (hidden, not left out), so search engines and AI crawlers read all of it.
+ */
+function About({ entry }: { entry: Entry }) {
+  const [open, setOpen] = useState(false);
+  const features = featuresOf(entry);
+  return (
+    <div className="mt-2 max-w-[760px] text-site-body text-pretty text-site-muted">
+      <p>
+        {summaryOf(entry)}{" "}
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls="about-more"
+          onClick={() => setOpen(!open)}
+          className="inline-flex cursor-pointer items-center gap-0.5 rounded-sm whitespace-nowrap text-site-ink underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+        >
+          {open ? "Show less" : "Show more"}
+          <RiArrowDownSLine className={cx("size-4 transition-transform duration-150", open && "rotate-180")} aria-hidden />
+        </button>
+      </p>
+      <div id="about-more" hidden={!open} className="mt-4">
+        {features.length > 1 ? (
+          <ul aria-label="Features" className="flex list-disc flex-col gap-1.5 ps-5 marker:text-site-faint">
+            {features.map((feature) => (
+              <li key={feature}>{feature}</li>
+            ))}
+          </ul>
+        ) : (
+          <p>{features[0]}</p>
+        )}
+        <dl className="mt-5 grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1.5 border-t border-site-hairline pt-4">
+          {factsOf(entry).map((fact) => (
+            <div key={fact.label} className="contents">
+              <dt className="text-site-ink">{fact.label}</dt>
+              <dd>{fact.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
     </div>
   );
 }

@@ -27,22 +27,61 @@ export const LOOKS: Look[] = [
 
 export const lookById = (id: LookId | null) => LOOKS.find((l) => l.id === id) ?? null;
 
-/* One look per page, shared by the player and every preview on it. null = untouched. */
+/* Customisations the theme editor lays over a look: a radius and a font. Unset = the look's own. No accent: Panelo
+ * blocks draw emphasis in ink, not `primary`, so an accent picker would change almost nothing on screen. */
+/** In rem, shadcn's own steps. */
+export const RADII = ["0", "0.3", "0.5", "0.75", "1"] as const;
+export type FontId = "geist" | "inter" | "serif" | "mono";
+export const FONTS: Record<FontId, { name: string; stack: string }> = {
+  geist: { name: "Geist", stack: "var(--font-geist), ui-sans-serif, system-ui, sans-serif" },
+  inter: { name: "Inter", stack: "var(--font-inter), ui-sans-serif, system-ui, sans-serif" },
+  serif: { name: "Serif", stack: 'ui-serif, "New York", "Iowan Old Style", Georgia, serif' },
+  mono: { name: "Mono", stack: 'var(--font-mono-source), ui-monospace, "SFMono-Regular", Menlo, monospace' },
+};
+export type Custom = { radius?: string; font?: FontId };
+
+/** The token values a customisation sets. Only known steps become CSS: values also arrive by postMessage and from shared URLs. */
+export function customVars(c: Custom): Record<string, string> {
+  const vars: Record<string, string> = {};
+  if (c.radius && (RADII as readonly string[]).includes(c.radius)) vars["--radius"] = `${c.radius}rem`;
+  if (c.font && Object.hasOwn(FONTS, c.font)) vars["--font-sans"] = FONTS[c.font].stack;
+  return vars;
+}
+
+/* One look (and customisation) per page, shared by the player, the editor and every preview on it. null = untouched.
+ * Module state, so a theme carries from one component page to the next. */
 let current: LookId | null = null;
+const NONE: Custom = {};
+let custom: Custom = NONE;
 const listeners = new Set<() => void>();
+const notify = () => listeners.forEach((l) => l());
 export function setLook(id: LookId | null) {
   if (id === current) return;
   current = id;
-  listeners.forEach((l) => l());
+  notify();
+}
+export function setCustom(next: Custom) {
+  custom = Object.keys(next).length ? next : NONE;
+  notify();
 }
 export const getLook = () => current;
+export const getCustom = () => custom;
 const subscribe = (fn: () => void) => (listeners.add(fn), () => listeners.delete(fn));
 export const useLook = () => useSyncExternalStore(subscribe, getLook, () => null);
+export const useCustom = () => useSyncExternalStore(subscribe, getCustom, () => NONE);
+
+/** The query string that reopens a preview in the current look and customisation (full screen, shared links). */
+export function lookQuery(look: LookId | null, c: Custom) {
+  const q = new URLSearchParams();
+  if (look) q.set("look", look);
+  for (const key of ["radius", "font"] as const) if (c[key]) q.set(key, c[key]!);
+  return q.toString();
+}
 
 export const LOOK_MESSAGE = "panelo:look";
 export const LOOK_READY = "panelo:look-ready";
 export const LOOK_APPLIED = "panelo:look-applied";
-export type LookMessage = { type: typeof LOOK_MESSAGE; look: LookId | null };
+export type LookMessage = { type: typeof LOOK_MESSAGE; look: LookId | null; custom: Custom };
 
 /** Sends a look into a /preview frame and resolves once the frame has put it on (or after 300ms). */
 function send(frame: HTMLIFrameElement, look: LookId | null) {
@@ -59,13 +98,14 @@ function send(frame: HTMLIFrameElement, look: LookId | null) {
     };
     const timer = window.setTimeout(done, 300);
     window.addEventListener("message", onAck);
-    win.postMessage({ type: LOOK_MESSAGE, look } satisfies LookMessage, window.location.origin);
+    win.postMessage({ type: LOOK_MESSAGE, look, custom: getCustom() } satisfies LookMessage, window.location.origin);
   });
 }
 
 /** Marks an iframe as a look target and keeps it in step: when it loads, when it says it is ready, and on reset. */
 export function useLookFrame(ref: RefObject<HTMLIFrameElement | null>) {
   const look = useLook();
+  const custom = useCustom();
   useEffect(() => {
     const frame = ref.current;
     if (!frame) return;
@@ -84,7 +124,7 @@ export function useLookFrame(ref: RefObject<HTMLIFrameElement | null>) {
       window.removeEventListener("message", onReady);
       frame.removeEventListener("load", ready);
     };
-  }, [ref, look]);
+  }, [ref, look, custom]);
 }
 
 /**
@@ -92,11 +132,14 @@ export function useLookFrame(ref: RefObject<HTMLIFrameElement | null>) {
  * changes piece by piece, every frame swaps before the page is captured, and the whole page
  * cross-fades once (a view transition) where the browser has them and motion is welcome.
  */
-export function transitionTo(id: LookId | null) {
+export function transitionTo(id: LookId | null, next?: Custom) {
   const root = document.documentElement;
   const swap = async () => {
     root.setAttribute("data-look-switching", "");
-    flushSync(() => setLook(id));
+    flushSync(() => {
+      setLook(id);
+      if (next) setCustom(next);
+    });
     await Promise.all([...document.querySelectorAll<HTMLIFrameElement>("iframe[data-look-frame]")].map((frame) => send(frame, id)));
   };
   const settle = () =>
@@ -113,12 +156,24 @@ export function transitionTo(id: LookId | null) {
   } else swap().then(settle);
 }
 
-/** Puts a look on an element (a /preview iframe's <html>). `baseDark` is its own dark state. */
-export function applyLook(el: HTMLElement, id: LookId | null, baseDark: boolean) {
+/**
+ * Puts a look and its customisation on a /preview iframe's <html>. `baseDark` is the frame's own dark state.
+ * The customisation goes in one style rule on html and every [data-panelo] (each restates the tokens), one step more
+ * specific than the looks' rules, so it wins over the look underneath and reaches portalled menus too.
+ */
+export function applyLook(el: HTMLElement, id: LookId | null, baseDark: boolean, c: Custom = NONE) {
   const look = lookById(id);
   if (look) el.dataset.look = look.id;
   else delete el.dataset.look;
   el.classList.toggle("dark", look ? look.dark : baseDark);
+  const doc = el.ownerDocument;
+  const decls = Object.entries(customVars(c))
+    .map(([k, v]) => `${k}: ${v};`)
+    .join(" ");
+  let style = doc.getElementById("panelo-custom");
+  if (!style && decls) style = doc.head.appendChild(Object.assign(doc.createElement("style"), { id: "panelo-custom" }));
+  if (style) style.textContent = decls ? `html[data-look-custom], html[data-look-custom] [data-panelo] { ${decls} }` : "";
+  el.toggleAttribute("data-look-custom", !!decls);
 }
 
 /** Loads the looks' fonts ahead of time, so a font change never lands after the colours. */

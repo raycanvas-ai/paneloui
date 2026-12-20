@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { RiPlayFill, RiRestartLine, RiStopFill } from "@remixicon/react";
 
-import { LOOKS, preloadLookFonts, setLook, transitionTo, useLook, type Look } from "@/components/application/docs/looks";
+import { LOOKS, preloadLookFonts, transitionTo, useLook, type Look } from "@/components/application/docs/looks";
 import { cx } from "@/utils/cx";
 
 /** How long each theme stays on screen during the preview. */
@@ -11,11 +11,11 @@ const DWELL = 2400;
 const ring = "outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring";
 
 /** A theme as a dot: its ground with its accent in the middle. */
-function Swatch({ look }: { look: Look }) {
+export function Swatch({ look, className = "size-4" }: { look: Look; className?: string }) {
   const [ground, , accent] = look.swatch;
   return (
-    <span aria-hidden className="grid size-4 shrink-0 place-items-center rounded-full ring-1 ring-black/10 ring-inset" style={{ background: ground }}>
-      <span className="size-1.5 rounded-full" style={{ background: accent }} />
+    <span aria-hidden className={cx("grid shrink-0 place-items-center rounded-full ring-1 ring-black/10 ring-inset", className)} style={{ background: ground }}>
+      <span className="size-[37.5%] rounded-full" style={{ background: accent }} />
     </span>
   );
 }
@@ -37,8 +37,8 @@ export function LookPlayer({ className }: { className?: string }) {
 
   useEffect(() => {
     setBase(document.documentElement.classList.contains("dark") ? "dark" : "light");
+    // No reset on leaving: a chosen theme (and the editor's customisation) carries to the next component page.
     preloadLookFonts();
-    return () => setLook(null);
   }, []);
 
   useEffect(() => {

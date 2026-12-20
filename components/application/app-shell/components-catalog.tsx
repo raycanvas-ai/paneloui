@@ -9,6 +9,7 @@ import { useEdition } from "@/components/application/docs/code";
 import { ALL_ENTRIES, COMPONENT_SECTIONS, installCommand, type Entry } from "@/components/application/docs/components-index";
 import { LookPlayer } from "@/components/application/docs/look-player";
 import { PANELO_PREVIEWS } from "@/components/application/docs/panelo-catalog";
+import { summaryOf } from "@/components/application/docs/summaries";
 import { ProTag, SiteTabPanel, SiteTabs } from "@/components/application/site/site-ui";
 import { track } from "@/lib/analytics";
 import { cx } from "@/utils/cx";
@@ -168,7 +169,7 @@ export function PreviewCard({ entry }: { entry: Entry }) {
             </Link>
             {entry.tier === "pro" && <ProTag className="shrink-0" />}
           </h3>
-          <p className="truncate text-site-body text-site-muted">{entry.description}</p>
+          <p className="truncate text-site-body text-site-muted">{summaryOf(entry)}</p>
         </div>
         {install && <CopyInstall command={install} name={entry.name} />}
       </div>

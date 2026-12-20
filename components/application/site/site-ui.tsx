@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { RiFlashlightFill } from "@remixicon/react";
+import { Crown } from "@keyline-icons/react/fill";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@ui-sdk/react/tabs";
 
 import { cx } from "@/utils/cx";
@@ -39,7 +39,7 @@ export function ProTag({ className }: { className?: string }) {
         className,
       )}
     >
-      <RiFlashlightFill className="size-3 text-site-pro-icon" aria-hidden />
+      <Crown className="size-3 text-site-pro-icon" aria-hidden />
       Pro
     </span>
   );
