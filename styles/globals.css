@@ -1491,3 +1491,32 @@ html[data-look-vt]::view-transition-new(root) {
 @media (prefers-reduced-motion: reduce) {
   .arrive, .grow-bar { animation: none; }
 }
+
+/* Landing wall of love: endless columns, faded top and bottom. Hover holds a column; keyboard focus stops the wall at
+   its start so every card can be scrolled to; reduced motion lays the whole list out, once and still. */
+@keyframes wall-scroll {
+  to {
+    transform: translateY(-50%);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wall-of-love {
+    max-height: 740px;
+    overflow: hidden;
+    mask-image: linear-gradient(to bottom, transparent, black 10%, black 90%, transparent);
+  }
+  .wall-column {
+    animation: wall-scroll 40s linear infinite;
+  }
+  .wall-column:hover {
+    animation-play-state: paused;
+  }
+  .wall-of-love:has(:focus-visible) .wall-column {
+    animation: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wall-copy {
+    display: none;
+  }
+}

@@ -101,7 +101,9 @@ export function StudioDemo() {
     let token = 0;
     const play = async (mine: number) => {
       const alive = () => token === mine;
-      const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+      // Never resolves once this run is stopped, so a stale script ends here instead of looking for targets that
+      // were never drawn (its `set` calls no longer land).
+      const wait = (ms: number) => new Promise<void>((r) => setTimeout(() => alive() && r(), ms));
       const set = (patch: Partial<State> | ((p: State) => Partial<State>)) => alive() && setS((p) => ({ ...p, ...(typeof patch === "function" ? patch(p) : patch) }));
       // Where a target is, in frame coordinates: measured, so the cursor lands on whatever is drawn there.
       const at = (t: string, dx = 0.5, dy = 0.5) => {
