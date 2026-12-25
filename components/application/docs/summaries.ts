@@ -16,10 +16,14 @@ const SUMMARIES: Record<string, string> = {
   "stats-2": "A React social analytics dashboard with a goal gauge, a year of engagement, an activity heatmap and a world map of followers.",
   "stats-3": "A React crypto portfolio dashboard with a live balance, a portfolio chart, a sortable markets table and a gainers watchlist.",
   // Tables
+  "dashboard-pages-25": "A React spreadsheet with git-style version history: a commit graph, branches, merge previews and live formulas, in a full app shell.",
+  "dashboard-pages-24": "A React knowledge base page for AI agents: sources grouped by kind with live sync status, a retrieval test, and a source panel, in a full app shell.",
+  "dashboard-pages-23": "A React AI agents table: agents with sub-agents in a tree, incident flags with hover cards, run and credit columns, in a full app shell.",
   "dashboard-pages-4": "A React CRM dashboard with a navigation sidebar and a dense data table you can select, filter and sort.",
   "tables-2": "A React data table for any record type, with saved views, column filters, sorting, drag to reorder and CSV export.",
   "tables-1": "A React task table with grouped overview, list and table views, plus search, filters and sorting.",
   "tables-3": "A React audit log page with activity filters, search, a history tab per record and CSV export, in a full app shell.",
+  "tables-4": "A React CRM pipeline page: a strip of deals sized by value and filled by win chance, over a table with filters, groups and a deal panel.",
   // Workflows
   "dashboard-pages-2": "A React AI workflow builder: describe an automation in chat, then review it as a node graph with sample output.",
   "dashboard-pages-10": "A React node-based workflow editor with a node library, a pan-and-zoom canvas, live edges and a settings panel.",
@@ -58,6 +62,7 @@ const SUMMARIES: Record<string, string> = {
   "sidebars-1": "A React app sidebar with an icon rail and panel in five layouts, a command menu and collapsible sections.",
   "sidebars-2": "Five React product sidebars from one kit (workspace, enterprise, chat, HR and assistant) with search and folding trees.",
   "sidebars-5": "A React desktop app sidebar with a workspace switcher, keyboard shortcuts, folding sections and unread states.",
+  "sidebars-6": "A customizable React store admin sidebar with an Ask AI assistant, gliding selection, an icon rail, search, pinned views, sales channels and a live preferences page.",
   "sidebars-3": "A React icon rail with a resource panel, a More flyout and a scrolling collections list, in four layouts.",
   "sidebars-4": "A React workspace sidebar with a switcher, a search that filters every item, folding navigation and an upgrade card.",
   // Charts
