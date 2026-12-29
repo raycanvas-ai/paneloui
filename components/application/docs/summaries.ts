@@ -25,11 +25,15 @@ const SUMMARIES: Record<string, string> = {
   "tables-3": "A React audit log page with activity filters, search, a history tab per record and CSV export, in a full app shell.",
   "tables-4": "A React CRM pipeline page: a strip of deals sized by value and filled by win chance, over a table with filters, groups and a deal panel.",
   // Workflows
+  "dashboard-pages-26": "A React workflow automation builder: a step canvas, live test runs, logs, a prompt editor and versions, in a full app shell.",
   "dashboard-pages-2": "A React AI workflow builder: describe an automation in chat, then review it as a node graph with sample output.",
   "dashboard-pages-10": "A React node-based workflow editor with a node library, a pan-and-zoom canvas, live edges and a settings panel.",
   "dashboard-pages-11": "A React AI automation dashboard with workflow stats, an active-workflows table, templates and an Ask AI panel.",
   "dashboard-pages-22": "A React AI sales agent builder: a live pipeline-risk run with a work log and results beside a canvas of the agent's triggers, memory and tools.",
   // Projects
+  "dashboard-pages-27": "A React project portfolio dashboard: late projects, a forecast timeline, a queue you reorder and what-if plans, in a full app shell.",
+  "dashboard-pages-29": "A React hiring pipeline: every candidate on one line from No to Yes, a drag and drop board you can act on, blind interview scores, a compare view, an interview agenda and an activity timeline.",
+  "dashboard-pages-30": "A React activity log: a timeline with playable waveforms, comments pinned to the second, voice notes, approvals with undo, threads and a history panel for anything you press.",
   "dashboard-pages-5": "A React project overview dashboard with a collapsible sidebar, a project header, section tabs and a two-column overview.",
   "dashboard-pages-6": "A React project page with a workspace sidebar, a project document, a properties panel and a filterable timeline.",
   "dashboard-pages-14": "A React issue tracker with issues grouped by status, editable filters, sub-issues and in-place status, priority and assignee.",
@@ -45,6 +49,7 @@ const SUMMARIES: Record<string, string> = {
   "dashboard-pages-7": "A React team inbox with a searchable conversation list, threaded replies and a contact details panel.",
   // Chat
   "dashboard-pages-15": "A React team chat channel with threads, reactions, file and meeting attachments and an AI catch-up of the day.",
+  "dashboard-pages-28": "A React AI floor plan assistant: a composer with file tabs over a plan you circle to ask about, with layouts, desk counts, costs and suggestions drawn in place.",
   "dashboard-pages-18": "A React AI agent chat with a live work log, streaming answers, choice cards and chat history, in a full app shell.",
   "dashboard-pages-19": "A React AI content studio that turns a recording into posts and clips, with an editable transcript and a player.",
   // Settings
