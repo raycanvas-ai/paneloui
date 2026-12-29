@@ -15,7 +15,6 @@ import { PageShowcase } from "@/components/application/landing/page-showcase";
 import { StudioDemo } from "@/components/application/landing/studio-demo";
 import { WallOfLoveSection } from "@/components/application/landing/wall-of-love";
 import { INCLUDED, PLANS, PRO_FROM, PRO_INCLUDED, SALE, saleOn } from "@/components/application/site/pricing";
-import { TEMPLATES_LAUNCH } from "@/components/application/site/templates";
 import { AuthButton } from "@/components/application/site/auth-button";
 import { CONTAINER, FOCUS, SECTION, TEXT_LINK } from "@/components/application/site/layout-classes";
 import { GitHubLink } from "@/components/application/site/github-link";
@@ -168,7 +167,7 @@ function Hero() {
     <section className="pt-8 sm:pt-10">
       <div className={cx(CONTAINER, "flex flex-col items-center text-center")}>
         <Link href="/templates" className={cx("group inline-flex items-center gap-2 rounded-full bg-site-pro py-0.5 ps-0.5 pe-3 text-site-body-medium text-site-pro-text shadow-site-pro transition-[filter] duration-150 hover:brightness-[0.97]", FOCUS)}>
-          <span className="rounded-full bg-site-banner-via px-2 py-px text-site-chip text-site-on-banner">{TEMPLATES_LAUNCH.open ? "New" : "Soon"}</span>
+          <span className="rounded-full bg-site-banner-via px-2 py-px text-site-chip text-site-on-banner">New</span>
           Whole-app Next.js templates
           <RiArrowRightLine className="size-4 transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden />
         </Link>
