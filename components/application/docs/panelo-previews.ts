@@ -8,6 +8,7 @@ export const PANELO_LOADERS: Record<string, () => Promise<ComponentType>> = {
     "dashboard-pages-13": () => import("@/components/panelo/blocks/dashboard-pages/thirteen").then((m) => m.default),
     "dashboard-pages-16": () => import("@/components/panelo/blocks/dashboard-pages/sixteen").then((m) => m.default),
     "dashboard-pages-17": () => import("@/components/panelo/blocks/dashboard-pages/seventeen").then((m) => m.default),
+    "dashboard-pages-31": () => import("@/components/panelo/blocks/dashboard-pages/thirtyone").then((m) => m.default),
     "calendars-3": () => import("@/components/panelo/blocks/calendars/one").then((m) => m.default),
     "calendars-4": () => import("@/components/panelo/blocks/calendars/two").then((m) => m.default),
     "stats-1": () => import("@/components/panelo/blocks/stats/one").then((m) => m.default),
