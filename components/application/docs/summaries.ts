@@ -34,6 +34,7 @@ const SUMMARIES: Record<string, string> = {
   "dashboard-pages-27": "A React project portfolio dashboard: late projects, a forecast timeline, a queue you reorder and what-if plans, in a full app shell.",
   "dashboard-pages-29": "A React hiring pipeline: every candidate on one line from No to Yes, a drag and drop board you can act on, blind interview scores, a compare view, an interview agenda and an activity timeline.",
   "dashboard-pages-30": "A React activity log: a timeline with playable waveforms, comments pinned to the second, voice notes, approvals with undo, threads and a history panel for anything you press.",
+  "dashboard-pages-31": "A React film production pipeline: a drag and drop board of stills, a drawer with stages, calls, budgets and payments, and a shoot schedule you drag to scale, in a full app shell.",
   "dashboard-pages-5": "A React project overview dashboard with a collapsible sidebar, a project header, section tabs and a two-column overview.",
   "dashboard-pages-6": "A React project page with a workspace sidebar, a project document, a properties panel and a filterable timeline.",
   "dashboard-pages-14": "A React issue tracker with issues grouped by status, editable filters, sub-issues and in-place status, priority and assignee.",
